@@ -98,6 +98,7 @@ sequenceDiagram
 - **Regras** — no construtor de [`Campaign.cs`](../blob/main/api/Donatin.Domain/Entities/Campaign.cs): meta maior que zero, prazo no futuro, e endereço de entrega obrigatório **só** quando a campanha recebe por Entrega (se não, o endereço nem é guardado — LGPD).
 - **Busca** — `GET /campaigns?category=&keyword=` → `CampaignRepository.SearchActiveAsync` traz só campanhas **ativas e no prazo** (RN14). A Home usa `GET /campaigns/closest-to-goal?limit=3`.
 - **Encerrar** — `DELETE /campaigns/{id}` não apaga: chama `campaign.CloseCampaign()` (`IsActive = false`), o chamado **soft delete**, para manter o histórico das doações. Só o dono pode (403).
+- **Editar e encerrar na tela** — na `CampaignDetailsPage`, o dono de uma campanha ativa vê os botões "Editar campanha" e "Encerrar campanha" (este pede confirmação, porque a campanha não pode ser reaberta). Editar abre a `EditCampaignPage` (`/campaigns/:id/edit`), que reaproveita o formulário da `CreateCampaignPage` já preenchido e salva com `PUT /campaigns/{id}`, regras em `Campaign.UpdateCampaign()`.
 - **Calculados** — `IsGoalReached` (arrecadado ≥ meta) e `HasExpired` (prazo passou) são propriedades calculadas, não colunas do banco.
 
 ---

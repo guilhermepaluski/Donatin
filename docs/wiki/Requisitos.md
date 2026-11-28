@@ -24,7 +24,7 @@ Requisitos do [RFC](../blob/main/docs/RFC-Donatin-Guilherme_Mafra_Paluski.md) e 
 | RF12 | Cadastro de instituições | ✅ | cadastro com CNPJ (`User.IsInstitution`) |
 | RF13 | Visualizar informações de instituições | 🟡 | perfil público `GET /users/{id}/public`; lista de instituições é futuro |
 | RF14 | Consultar necessidades de cada instituição | ✅ | campanhas do usuário no perfil público (`GET /campaigns/user/{id}`) |
-| RF15 | Instituição atualiza dados e necessidades | 🟡 | dados: ✅ perfil. Campanha: API pronta (`PUT`/`DELETE /campaigns/{id}`), tela ⏳ |
+| RF15 | Instituição atualiza dados e necessidades | ✅ | dados: perfil. Campanha: `PUT`/`DELETE /campaigns/{id}` · `EditCampaignPage` e botões Editar/Encerrar na `CampaignDetailsPage` |
 | RF16 | Agendar entrega | ✅ | data escolhida na doação; `POST /schedules` para nova data |
 | RF17 | Definir data e horário | ✅ | `Schedule.ScheduleDate` (só datas futuras) |
 | RF18 | Visualizar agendamentos | ✅ | `GET /schedules/mine` · `MyCampaignsAndDonationsPage` |
@@ -88,5 +88,4 @@ Regras adicionais que surgiram na implementação:
 | RF27 — Impacto estimado | Priorizados os fluxos principais |
 | RN12 — Denúncias | Precisa de um papel de administrador para moderar |
 | RF13 — Lista de instituições | Hoje as instituições são vistas pelo perfil público |
-| Tela de editar/encerrar campanha | A API já suporta (`PUT` / `DELETE /campaigns/{id}`) |
 | Exclusão de conta (LGPD) | Anonimizar os dados pessoais mantendo o histórico |
