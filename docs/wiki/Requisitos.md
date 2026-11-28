@@ -18,7 +18,7 @@ Requisitos do [RFC](../blob/main/docs/RFC-Donatin-Guilherme_Mafra_Paluski.md) e 
 | RF06 | Informar descrição, categoria, quantidade e imagens | ✅ | imagem da capa enviada por upload (`POST /uploads/image`) na `CreateCampaignPage` |
 | RF07 | Visualizar campanhas disponíveis | ✅ | `GET /campaigns` · `CampaignsPage`, `HomePage` |
 | RF08 | Pesquisar por categoria ou palavra-chave | ✅ | `GET /campaigns?category=&keyword=` |
-| RF09 | Editar ou remover a própria doação | 🟡 | doação pode ser **cancelada** enquanto pendente; não é editável |
+| RF09 | Editar ou remover a própria doação | ✅ | enquanto pendente: editar com `PUT /donations/{id}` · `EditDonationPage`; cancelar com `POST /donations/{id}/cancel` |
 | RF10 | Solicitar doação por meio de campanhas | ✅ | `POST /campaigns` · `CreateCampaignPage` |
 | RF11 | Instituições publicam necessidades | ✅ | campanhas (qualquer usuário pode publicar) |
 | RF12 | Cadastro de instituições | ✅ | cadastro com CNPJ (`User.IsInstitution`) |
