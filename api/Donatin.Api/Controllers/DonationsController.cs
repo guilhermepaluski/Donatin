@@ -161,6 +161,12 @@ public class DonationsController : ControllerBase
     }
   }
 
+  [HttpPut("{id:guid}")] // PUT edita a doação (só o doador, enquanto Pendente) — RF09
+  public Task<ActionResult<DonationResponseDTO>> Update(Guid id, [FromBody] DonationUpdateDTO dto)
+  {
+    throw new NotImplementedException();
+  }
+
   [HttpPost("{id:guid}/confirm")] // POST confirma o recebimento (só o dono da campanha) — RF20
   public async Task<ActionResult<DonationResponseDTO>> ConfirmReceipt(Guid id)
   {

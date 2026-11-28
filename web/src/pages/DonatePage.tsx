@@ -380,3 +380,8 @@ export default function DonatePage() {
     </div>
   )
 }
+
+// /donations/:id/edit (RF09)
+export function EditDonationPage() {
+  return null
+}

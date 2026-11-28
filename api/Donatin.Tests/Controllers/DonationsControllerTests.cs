@@ -422,4 +422,116 @@ public class DonationsControllerTests
 
     Assert.IsType<BadRequestObjectResult>(result.Result);
   }
+
+  // ---------- PUT /donations/{id} (RF09) ----------
+
+  private static DonationUpdateDTO UpdateDto(decimal quantity = 5, DonationMethod? method = null) => new()
+  {
+    Quantity = quantity,
+    Notes = "trocando a quantidade",
+    DonationMethod = method
+  };
+
+  [Fact]
+  public async Task Update_PeloDoador_AtualizaENotificaODono()
+  {
+    var donation = TestData.Donation(TestData.Campaign(_ownerId, ReceiveOption.Entrega), _donorId);
+    _donations.Setup(r => r.GetDonationByIdAsync(donation.Id)).ReturnsAsync(donation);
+
+    var result = await ControllerLoggedAs(_donorId).Update(donation.Id, UpdateDto(quantity: 5));
+
+    Assert.IsType<OkObjectResult>(result.Result);
+    Assert.Equal(5, donation.Quantity);
+    Assert.Equal(DonationMethod.Entrega, donation.DonationMethod); // a campanha só aceita entrega
+    _notifications.Verify(r => r.AddAsync(It.Is<Notification>(n =>
+      n.UserId == _ownerId && n.Type == NotificationType.DoacaoEditada)), Times.Once);
+    _donations.Verify(r => r.SaveChangesAsync(), Times.Once);
+  }
+
+  [Fact]
+  public async Task Update_ColetaOuEntregaComMetodoEscolhido_TrocaOMetodo()
+  {
+    var donation = TestData.Donation(TestData.Campaign(_ownerId, ReceiveOption.ColetaOuEntrega), _donorId, method: DonationMethod.Coleta);
+    _donations.Setup(r => r.GetDonationByIdAsync(donation.Id)).ReturnsAsync(donation);
+
+    var result = await ControllerLoggedAs(_donorId).Update(donation.Id, UpdateDto(method: DonationMethod.Entrega));
+
+    Assert.IsType<OkObjectResult>(result.Result);
+    Assert.Equal(DonationMethod.Entrega, donation.DonationMethod);
+    Assert.Null(donation.DonorCep);
+  }
+
+  [Fact]
+  public async Task Update_ColetaOuEntregaSemMetodo_RetornaBadRequest()
+  {
+    var donation = TestData.Donation(TestData.Campaign(_ownerId, ReceiveOption.ColetaOuEntrega), _donorId);
+    _donations.Setup(r => r.GetDonationByIdAsync(donation.Id)).ReturnsAsync(donation);
+
+    var result = await ControllerLoggedAs(_donorId).Update(donation.Id, UpdateDto(method: null));
+
+    Assert.IsType<BadRequestObjectResult>(result.Result);
+    _donations.Verify(r => r.SaveChangesAsync(), Times.Never);
+  }
+
+  [Fact]
+  public async Task Update_ColetaAnonima_RetornaBadRequest()
+  {
+    var donation = TestData.Donation(TestData.Campaign(_ownerId, ReceiveOption.Coleta), _donorId, method: DonationMethod.Coleta);
+    _donations.Setup(r => r.GetDonationByIdAsync(donation.Id)).ReturnsAsync(donation);
+    var dto = UpdateDto() with
+    {
+      IsAnonymous = true, DonorCep = "89201000", DonorStreet = "Rua A", DonorNeighborhood = "Bairro", DonorNumber = "10"
+    };
+
+    var result = await ControllerLoggedAs(_donorId).Update(donation.Id, dto);
+
+    Assert.IsType<BadRequestObjectResult>(result.Result);
+  }
+
+  [Fact]
+  public async Task Update_PeloDonoDaCampanha_RetornaForbidden() // só quem doou pode editar
+  {
+    var donation = TestData.Donation(TestData.Campaign(_ownerId), _donorId);
+    _donations.Setup(r => r.GetDonationByIdAsync(donation.Id)).ReturnsAsync(donation);
+
+    var result = await ControllerLoggedAs(_ownerId).Update(donation.Id, UpdateDto());
+
+    Assert.Equal(403, Assert.IsType<ObjectResult>(result.Result).StatusCode);
+    Assert.Equal(2, donation.Quantity);
+  }
+
+  [Fact]
+  public async Task Update_Inexistente_RetornaNotFound()
+  {
+    var result = await ControllerLoggedAs(_donorId).Update(Guid.NewGuid(), UpdateDto());
+
+    Assert.IsType<NotFoundObjectResult>(result.Result);
+  }
+
+  [Fact]
+  public async Task Update_DoacaoJaConcluida_RetornaBadRequest() // RN07
+  {
+    var donation = TestData.Donation(TestData.Campaign(_ownerId, ReceiveOption.Entrega), _donorId);
+    donation.ConfirmDonation();
+    _donations.Setup(r => r.GetDonationByIdAsync(donation.Id)).ReturnsAsync(donation);
+
+    var result = await ControllerLoggedAs(_donorId).Update(donation.Id, UpdateDto());
+
+    Assert.IsType<BadRequestObjectResult>(result.Result);
+    _donations.Verify(r => r.SaveChangesAsync(), Times.Never);
+  }
+
+  [Fact]
+  public async Task Update_CampanhaEncerrada_RetornaBadRequest()
+  {
+    var campaign = TestData.Campaign(_ownerId, ReceiveOption.Entrega);
+    campaign.CloseCampaign();
+    var donation = TestData.Donation(campaign, _donorId);
+    _donations.Setup(r => r.GetDonationByIdAsync(donation.Id)).ReturnsAsync(donation);
+
+    var result = await ControllerLoggedAs(_donorId).Update(donation.Id, UpdateDto());
+
+    Assert.IsType<BadRequestObjectResult>(result.Result);
+    Assert.Equal(2, donation.Quantity);
+  }
 }

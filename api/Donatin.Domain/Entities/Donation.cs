@@ -47,6 +47,12 @@ public class Donation
     SetDonorAddress(donationMethod, donorCep, donorStreet, donorNeighborhood, donorNumber, donorComplement);
   }
 
+  // RF09: o doador edita a própria doação enquanto ela está pendente
+  public void UpdateDonation(decimal quantity, string? notes, DonationMethod donationMethod, string? donorCep, string? donorStreet, string? donorNeighborhood, string? donorNumber, string? donorComplement, bool isAnonymous)
+  {
+    throw new NotImplementedException();
+  }
+
   // RF20: o receptor confirmou que recebeu o item
   public void ConfirmDonation()
   {
