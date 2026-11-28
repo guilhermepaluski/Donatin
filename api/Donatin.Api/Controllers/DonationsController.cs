@@ -42,6 +42,15 @@ public class DonationsController : ControllerBase
 
 
 
+  // a campanha define o método; só quando ela aceita os dois o doador escolhe (null = não escolheu)
+  private static DonationMethod? ResolveMethod(ReceiveOption receiveOption, DonationMethod? chosen) => receiveOption switch
+  {
+    ReceiveOption.Entrega => DonationMethod.Entrega,
+    ReceiveOption.Coleta => DonationMethod.Coleta,
+    ReceiveOption.ColetaOuEntrega => chosen,
+    _ => throw new ArgumentOutOfRangeException(nameof(receiveOption))
+  };
+
   [HttpGet("mine")] // GET histórico do doador (RF24)
   public async Task<ActionResult<IEnumerable<DonationResponseDTO>>> GetMine()
   {
@@ -107,26 +116,8 @@ public class DonationsController : ControllerBase
     if (campaign.UserId == userId)
       return BadRequest(new { message = "Você não pode doar para a sua própria campanha." });
 
-    DonationMethod method;
-    switch (campaign.ReceiveOption)
-    {
-      case ReceiveOption.Entrega:
-        method = DonationMethod.Entrega;
-        break;
-      case ReceiveOption.Coleta:
-        method = DonationMethod.Coleta;
-        break;
-      case ReceiveOption.ColetaOuEntrega:
-        if (dto.DonationMethod == null)
-        {
-          return BadRequest(new { message = "Selecione o método da doação: Coleta ou Entrega." });
-        }
-        method = dto.DonationMethod.Value;
-        break;
-
-      default:
-        throw new ArgumentOutOfRangeException(nameof(campaign.ReceiveOption));
-    }
+    if (ResolveMethod(campaign.ReceiveOption, dto.DonationMethod) is not { } method)
+      return BadRequest(new { message = "Selecione o método da doação: Coleta ou Entrega." });
 
     if (dto.IsAnonymous && method == DonationMethod.Coleta)
       return BadRequest(new { message = "Em doações com coleta é necessário se identificar." });
@@ -154,6 +145,54 @@ public class DonationsController : ControllerBase
       await _donationRepository.AddWithScheduleAsync(donation, schedule); // method that saves Donation and Schedule together
 
       return CreatedAtAction(nameof(GetById), new { id = donation.Id }, DonationResponseDTO.FromEntity(donation, userId));
+    }
+    catch (ArgumentException ex)
+    {
+      return BadRequest(new { message = ex.Message });
+    }
+  }
+
+  [HttpPut("{id:guid}")] // PUT edita a doação (só o doador, enquanto Pendente) — RF09
+  public async Task<ActionResult<DonationResponseDTO>> Update(Guid id, [FromBody] DonationUpdateDTO dto)
+  {
+    if (!TryGetUserId(out var userId))
+      return Unauthorized(new { message = "Usuário não autenticado." });
+
+    var donation = await _donationRepository.GetDonationByIdAsync(id);
+    if (donation == null)
+      return NotFound(new { message = "Doação não encontrada." });
+
+    if (donation.UserId != userId)
+      return StatusCode(403, new { message = "Só quem fez a doação pode editá-la." });
+
+    var campaign = donation.Campaign!;
+    if (!campaign.IsActive || campaign.HasExpired)
+      return BadRequest(new { message = "Esta campanha não está mais recebendo doações." });
+
+    if (ResolveMethod(campaign.ReceiveOption, dto.DonationMethod) is not { } method)
+      return BadRequest(new { message = "Selecione o método da doação: Coleta ou Entrega." });
+
+    try
+    {
+      donation.UpdateDonation(
+        dto.Quantity,
+        dto.Notes,
+        method,
+        dto.DonorCep,
+        dto.DonorStreet,
+        dto.DonorNeighborhood,
+        dto.DonorNumber,
+        dto.DonorComplement,
+        dto.IsAnonymous);
+
+      await Notify(campaign.UserId, userId, donation.Id, NotificationType.DoacaoEditada, $"O doador alterou a doação da campanha \"{campaign.Title}\".");
+      await _donationRepository.SaveChangesAsync();
+
+      return Ok(DonationResponseDTO.FromEntity(donation, userId));
+    }
+    catch (InvalidOperationException ex)
+    {
+      return BadRequest(new { message = ex.Message });
     }
     catch (ArgumentException ex)
     {

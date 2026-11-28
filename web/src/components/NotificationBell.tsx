@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Bell, CalendarCheck, CalendarClock, CalendarX, CheckCircle2, Gift, Hourglass, XCircle, type LucideIcon } from 'lucide-react'
+import { Bell, CalendarCheck, CalendarClock, CalendarX, CheckCircle2, Gift, Hourglass, Pencil, XCircle, type LucideIcon } from 'lucide-react'
 import { api } from '../lib/api'
 import { useFetch } from '../lib/useFetch'
 import { useDismiss } from '../lib/useDismiss'
@@ -15,7 +15,8 @@ const ICONS: Record<NotificationType, LucideIcon> = {
   DoacaoConcluida: CheckCircle2,
   DoacaoCancelada: XCircle,
   DoacaoExpirada: Hourglass,
-  Lembrete: CalendarClock
+  Lembrete: CalendarClock,
+  DoacaoEditada: Pencil,
 }
 
 const formatDate = (iso: string) =>

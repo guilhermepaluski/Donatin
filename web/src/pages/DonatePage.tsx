@@ -9,14 +9,15 @@ import { TextField } from '../components/TextField'
 import { Field, box } from '../components/FieldBox'
 import { categoryLabel, RECEIVE_LABELS } from '../lib/campaignsEnums'
 import { digits, maskCep } from '../lib/masks'
-import type { Campaign, Donation, DonationRequest } from '../types'
+import type { Campaign, Donation, DonationRequest, DonationUpdateRequest } from '../types'
 import { api, ApiError } from '../lib/api'
 import { useCampaignDetails } from '../lib/useCampaigns'
+import { useFetch } from '../lib/useFetch'
 import { useAuth } from '../auth/AuthContext'
 import { donationBlockedReason } from '../lib/donationRules'
 
 // rules definition
-const schema = z.object({
+const baseSchema = z.object({
   quantity: z.number({ error: 'Informe a quantidade.' }).positive('A quantidade deve ser maior que zero.'),
   donationMethod: z.enum(['Entrega', 'Coleta'], { error: 'Escolha como você vai doar.' }),
   isAnonymous: z.boolean(),
@@ -26,9 +27,11 @@ const schema = z.object({
   donorNeighborhood: z.string(),
   donorNumber: z.string(),
   donorComplement: z.string(),
-  scheduleDate: z.string().min(1, 'Escolha a data e o horário.')
-    .refine(v => !v || new Date(v).getTime() > Date.now(), 'Escolha uma data e horário futuros.')
-}).superRefine((v, ctx) => {
+  scheduleDate: z.string(), // na edição a data não aparece (ela muda pelo reagendamento)
+})
+type DonationForms = z.infer<typeof baseSchema>
+
+function coletaRules(v: DonationForms, ctx: z.RefinementCtx) {
   // regras que só valem na coleta (a instituição busca na casa do doador)
   if (v.donationMethod !== 'Coleta')
     return
@@ -44,8 +47,13 @@ const schema = z.object({
     issue('donorNeighborhood', 'Informe o bairro.')
   if (!v.donorNumber.trim())
     issue('donorNumber', 'Informe o número.')
-})
-type DonationForms = z.infer<typeof schema>
+}
+
+const editSchema = baseSchema.superRefine(coletaRules)
+const createSchema = baseSchema.extend({
+  scheduleDate: z.string().min(1, 'Escolha a data e o horário.')
+    .refine(v => !v || new Date(v).getTime() > Date.now(), 'Escolha uma data e horário futuros.'),
+}).superRefine(coletaRules)
 
 const FIELDS = ['quantity', 'notes', 'donationMethod',
   'donorCep', 'donorStreet', 'donorNeighborhood', 'donorNumber', 'donorComplement', 'isAnonymous',
@@ -77,16 +85,25 @@ const choice = (selected: boolean, disabled = false) =>
         : 'cursor-pointer border-neutral-300 hover:border-primary'
   }`
 
-function DonationForms({ campaign }: { campaign: Campaign }) {
-  const getMethod = campaign.receiveOption === 'ColetaOuEntrega' ? undefined : campaign.receiveOption
+// donation preenchida = edição (RF09); sem ela = nova doação
+function DonationForms({ campaign, donation }: { campaign: Campaign; donation?: Donation }) {
+  const isEdit = !!donation
+  const getMethod = campaign.receiveOption === 'ColetaOuEntrega' ? donation?.donationMethod : campaign.receiveOption
   const navigate = useNavigate()
   const [formError, setFormError] = useState('')
   const { register, handleSubmit, control, setValue, setError, formState: { errors, isSubmitting, isSubmitted } } =
     useForm<DonationForms>({
-      resolver: zodResolver(schema),
+      resolver: zodResolver(isEdit ? editSchema : createSchema),
       defaultValues: {
-        donationMethod: getMethod, isAnonymous: false, notes: '',
-        donorCep: '', donorStreet: '', donorNeighborhood: '', donorNumber: '', donorComplement: '',
+        quantity: donation?.quantity,
+        donationMethod: getMethod,
+        isAnonymous: donation?.isAnonymous ?? false,
+        notes: donation?.notes ?? '',
+        donorCep: maskCep(donation?.donorCep ?? ''),
+        donorStreet: donation?.donorStreet ?? '',
+        donorNeighborhood: donation?.donorNeighborhood ?? '',
+        donorNumber: donation?.donorNumber ?? '',
+        donorComplement: donation?.donorComplement ?? '',
         scheduleDate: '',
       },
     })
@@ -103,13 +120,11 @@ function DonationForms({ campaign }: { campaign: Campaign }) {
   const onSubmit = handleSubmit(async v => {
     setFormError('')
 
-    const body: DonationRequest = {
-      campaignId: campaign.id,
+    const details: DonationUpdateRequest = {
       quantity: v.quantity,
       notes: v.notes.trim(),
       donationMethod: v.donationMethod,
       isAnonymous: v.isAnonymous,
-      scheduleDate: new Date(v.scheduleDate).toISOString(),
       ...(isColeta && {
         donorCep: digits(v.donorCep),
         donorStreet: v.donorStreet.trim(),
@@ -120,7 +135,12 @@ function DonationForms({ campaign }: { campaign: Campaign }) {
     }
 
     try {
-      await api<Donation>('/donations', { method: 'POST', body })
+      if (donation) {
+        await api<Donation>(`/donations/${donation.id}`, { method: 'PUT', body: details })
+      } else {
+        const body: DonationRequest = { ...details, campaignId: campaign.id, scheduleDate: new Date(v.scheduleDate).toISOString() }
+        await api<Donation>('/donations', { method: 'POST', body })
+      }
       void navigate(`/my-donations`)
     } catch (e) {
       if (!(e instanceof ApiError))
@@ -202,7 +222,8 @@ function DonationForms({ campaign }: { campaign: Campaign }) {
         )}
       </section>
 
-      {/* quando */}
+      {/* quando (na edição a data muda pelo reagendamento, no card da doação) */}
+      {!isEdit && (
       <section className={card}>
         <h2 className="text-lg font-bold text-dark">Quando você vai doar?</h2>
         <p className="-mt-2 text-sm text-neutral-600">
@@ -220,6 +241,7 @@ function DonationForms({ campaign }: { campaign: Campaign }) {
           {...register('scheduleDate')}
         />
       </section>
+      )}
 
       {/* endereço de retirada (só na coleta) */}
       {isColeta && (
@@ -280,10 +302,10 @@ function DonationForms({ campaign }: { campaign: Campaign }) {
       )}
 
       <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
-        <Link to={`/campaigns/${campaign.id}`} className="grid h-14 place-items-center rounded-full border border-neutral-300 px-8 font-bold text-dark hover:bg-neutral-100">
+        <Link to={isEdit ? '/my-donations' : `/campaigns/${campaign.id}`} className="grid h-14 place-items-center rounded-full border border-neutral-300 px-8 font-bold text-dark hover:bg-neutral-100">
           Cancelar
         </Link>
-        <Button type="submit" loading={isSubmitting} className="cursor-pointer sm:w-auto sm:px-10">Confirmar doação</Button>
+        <Button type="submit" loading={isSubmitting} className="cursor-pointer sm:w-auto sm:px-10">{isEdit ? 'Salvar alterações' : 'Confirmar doação'}</Button>
       </div>
     </form>
   )
@@ -319,22 +341,56 @@ export default function DonatePage() {
       </div>
     )
   
-  const c = campaign
+  return <DonationScreen campaign={campaign} />
+}
+
+// /donations/:id/edit: confere a doação e reaproveita a mesma tela, já preenchida (RF09)
+export function EditDonationPage() {
+  const { id = '' } = useParams()
+  const { user } = useAuth()
+  const donation = useFetch<Donation>(`/donations/${id}`)
+  const campaign = useFetch<Campaign>(donation.data ? `/campaigns/${donation.data.campaignId}` : null)
+
+  const cantEdit = (text: string) => (
+    <div role="alert" className="mx-auto max-w-xl rounded-2xl border border-red-200 bg-red-50 p-8 text-center text-red-700">
+      <p>{text}</p>
+      <Link to="/my-donations" className="mt-4 inline-block font-bold underline">Voltar para as doações</Link>
+    </div>
+  )
+
+  if (donation.loading || campaign.loading)
+    return <div role="status" aria-label="Carregando doação..." className="h-96 animate-pulse rounded-3xl bg-neutral-200" />
+  if (donation.error || !donation.data)
+    return cantEdit(donation.error ?? 'Doação não encontrada.')
+  if (donation.data.userId !== user?.id)
+    return cantEdit('Só quem fez a doação pode editá-la.')
+  if (donation.data.status !== 'Pendente')
+    return cantEdit('Só doações pendentes podem ser editadas.')
+  if (campaign.error || !campaign.data)
+    return cantEdit(campaign.error ?? 'Campanha não encontrada.')
+  if (!campaign.data.isActive || campaign.data.hasExpired)
+    return cantEdit('Esta campanha não está mais recebendo doações.')
+
+  return <DonationScreen campaign={campaign.data} donation={donation.data} />
+}
+
+// formulário + resumo da campanha (usado para doar e para editar)
+function DonationScreen({ campaign: c, donation }: { campaign: Campaign; donation?: Donation }) {
   const percent = Math.min(100, Math.round((c.currentAmount / c.goalAmount) * 100))
 
   return (
     <div className="mx-auto max-w-6xl space-y-6">
-      <Link to={`/campaigns/${c.id}`} className="inline-flex items-center gap-2 text-sm font-medium text-neutral-600 hover:text-primary">
-        <ArrowLeft size={18} aria-hidden /> Voltar para a campanha
+      <Link to={donation ? '/my-donations' : `/campaigns/${c.id}`} className="inline-flex items-center gap-2 text-sm font-medium text-neutral-600 hover:text-primary">
+        <ArrowLeft size={18} aria-hidden /> {donation ? 'Voltar para as doações' : 'Voltar para a campanha'}
       </Link>
 
       <header>
-        <h1 className="text-3xl font-extrabold tracking-tight text-dark">Doar</h1>
-        <p className="mt-1 text-neutral-600">Preencha os dados da sua doação.</p>
+        <h1 className="text-3xl font-extrabold tracking-tight text-dark">{donation ? 'Editar doação' : 'Doar'}</h1>
+        <p className="mt-1 text-neutral-600">{donation ? 'Altere os dados da sua doação.' : 'Preencha os dados da sua doação.'}</p>
       </header>
 
       <div className="grid gap-8 lg:grid-cols-[1fr_30rem] lg:items-start">
-        <DonationForms campaign={c} />
+        <DonationForms campaign={c} donation={donation} />
 
         {/* resumo da campanha (no celular aparece antes do formulário) */}
         <aside aria-label="Resumo da campanha" className="order-first space-y-4 rounded-3xl border border-neutral-200 bg-white p-5 lg:sticky lg:top-24 lg:order-last">
@@ -380,3 +436,4 @@ export default function DonatePage() {
     </div>
   )
 }
+

@@ -29,7 +29,7 @@ flowchart LR
         UC08(["UC08 Recusar data do agendamento"])
         UC09(["UC09 Propor nova data"])
         UC10(["UC10 Confirmar recebimento"])
-        UC11(["UC11 Cancelar doação"])
+        UC11(["UC11 Editar ou cancelar doação"])
         UC12(["UC12 Acompanhar doações e notificações"])
     end
 
@@ -88,9 +88,11 @@ flowchart LR
 - **Fluxo principal:** confirma que recebeu → a doação vira **Concluída**, a quantidade é somada ao arrecadado da campanha e o doador é notificado.
 - **Alternativos:** quem não é dono → 403. Doação não pendente → 400.
 
-### UC11 — Cancelar doação (RF09)
-- **Ator:** Doador ou Receptor
-- **Fluxo principal:** enquanto a doação está **Pendente**, cancela → a doação vira **Cancelada**, o agendamento é recusado e a outra parte é notificada.
+### UC11 — Editar ou cancelar doação (RF09)
+- **Ator:** Doador (editar) · Doador ou Receptor (cancelar)
+- **Fluxo principal (editar):** enquanto a doação está **Pendente**, o doador clica em "Editar doação" no card → o formulário da doação abre já preenchido → altera quantidade, observação, método (se a campanha aceita Coleta ou Entrega), endereço de retirada ou anonimato → a doação continua **Pendente** e o receptor é notificado. A data não é editada aqui: ela muda pelo reagendamento (UC09).
+- **Fluxo principal (cancelar):** enquanto a doação está **Pendente**, cancela → a doação vira **Cancelada**, o agendamento é recusado e a outra parte é notificada.
+- **Alternativos (editar):** quem não é o doador → 403. Doação não pendente ou campanha encerrada/expirada → 400. Coleta sem endereço ou anônima → 400. Ao trocar Coleta por Entrega, o endereço de retirada é apagado (LGPD).
 
 ### UC12 — Acompanhar doações e notificações (RF18, RF21, RF24, RF25, RF26)
 - **Ator:** Doador, Receptor

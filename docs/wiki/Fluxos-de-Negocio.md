@@ -9,6 +9,7 @@ stateDiagram-v2
     [*] --> Pendente: doador doa (POST /donations)
     Pendente --> Concluida: receptor confirma (POST /donations/{id}/confirm)
     Pendente --> Cancelada: doador ou receptor cancela (POST /donations/{id}/cancel)
+    Pendente --> Pendente: doador edita (PUT /donations/{id})
     Concluida --> [*]
     Cancelada --> [*]
     note right of Pendente
@@ -97,6 +98,7 @@ sequenceDiagram
 - **Regras** — no construtor de [`Campaign.cs`](../blob/main/api/Donatin.Domain/Entities/Campaign.cs): meta maior que zero, prazo no futuro, e endereço de entrega obrigatório **só** quando a campanha recebe por Entrega (se não, o endereço nem é guardado — LGPD).
 - **Busca** — `GET /campaigns?category=&keyword=` → `CampaignRepository.SearchActiveAsync` traz só campanhas **ativas e no prazo** (RN14). A Home usa `GET /campaigns/closest-to-goal?limit=3`.
 - **Encerrar** — `DELETE /campaigns/{id}` não apaga: chama `campaign.CloseCampaign()` (`IsActive = false`), o chamado **soft delete**, para manter o histórico das doações. Só o dono pode (403).
+- **Editar e encerrar na tela** — na `CampaignDetailsPage`, o dono de uma campanha ativa vê os botões "Editar campanha" e "Encerrar campanha" (este pede confirmação, porque a campanha não pode ser reaberta). Editar abre a `EditCampaignPage` (`/campaigns/:id/edit`), que reaproveita o formulário da `CreateCampaignPage` já preenchido e salva com `PUT /campaigns/{id}`, regras em `Campaign.UpdateCampaign()`.
 - **Calculados** — `IsGoalReached` (arrecadado ≥ meta) e `HasExpired` (prazo passou) são propriedades calculadas, não colunas do banco.
 
 ---
@@ -175,6 +177,7 @@ sequenceDiagram
 - **RN07** — `Donation.EnsurePending()` impede mexer numa doação que não está Pendente (confirmar duas vezes, cancelar uma concluída…).
 - **Campanha já encerrada?** O recebimento ainda pode ser confirmado: a doação foi feita dentro do prazo. Quem bloqueia **novas** doações é o `POST /donations`.
 - **Cancelar** — `POST /donations/{id}/cancel`: doador **ou** receptor, só se Pendente. Também recusa o agendamento (`RefuseWithDonation`) e notifica **a outra parte** ("O doador cancelou…" / "O dono da campanha cancelou…").
+- **Editar (RF09)** — `PUT /donations/{id}`: só o **doador**, só se Pendente e com a campanha ativa e no prazo. A regra fica em `Donation.UpdateDonation()` (chama `EnsurePending`, valida a quantidade, o endereço da coleta e proíbe coleta anônima); o controller só confere quem é o doador e qual método a campanha permite (`ResolveMethod`, o mesmo do `POST`). A data não muda aqui, e sim pelo reagendamento. No front, a `EditDonationPage` reaproveita o formulário da `DonatePage`, já preenchido e sem o campo de data. O receptor é notificado (`DoacaoEditada`).
 
 ---
 
@@ -222,6 +225,7 @@ Todo controller que muda o estado de uma doação chama um `Notify(destinatário
 | Doador escolheu nova data | Receptor | `Reagendado` |
 | Recebimento confirmado | Doador | `DoacaoConcluida` |
 | Doação cancelada | A outra parte | `DoacaoCancelada` |
+| Doador editou a doação | Receptor | `DoacaoEditada` |
 
 ---
 
@@ -246,6 +250,7 @@ Todo controller que muda o estado de uma doação chama um `Notify(destinatário
 | GET | `/api/donations/campaign/{id}` | ✔ dono | Doações recebidas por uma campanha |
 | GET | `/api/donations/{id}` | ✔ doador ou dono | Detalhe |
 | POST | `/api/donations/{id}/confirm` | ✔ dono | Confirma recebimento |
+| PUT | `/api/donations/{id}` | ✔ doador | Edita a doação pendente |
 | POST | `/api/donations/{id}/cancel` | ✔ doador ou dono | Cancela |
 | GET | `/api/schedules/mine` | ✔ | Meus agendamentos (como doador ou dono) |
 | GET | `/api/schedules/donation/{id}` | ✔ | Agendamento de uma doação |

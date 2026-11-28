@@ -104,4 +104,24 @@ describe('DonationCard', () => {
 
     expect(screen.getByText(/Agendado para/)).toBeInTheDocument()
   })
+
+  describe('editar doação (RF09)', () => {
+    it('o doador vê o link para editar a doação pendente', () => {
+      renderCard()
+
+      expect(screen.getByRole('link', { name: /editar doação/i })).toHaveAttribute('href', '/donations/don-1/edit')
+    })
+
+    it('o dono da campanha não edita a doação', () => {
+      renderCard({ view: 'owner' })
+
+      expect(screen.queryByRole('link', { name: /editar doação/i })).toBeNull()
+    })
+
+    it('doação que não está pendente não pode ser editada', () => {
+      renderCard({ donation: makeDonation({ status: 'Cancelada' }) })
+
+      expect(screen.queryByRole('link', { name: /editar doação/i })).toBeNull()
+    })
+  })
 })

@@ -155,8 +155,8 @@ export interface Donation {
   campaignDeliveryAddress: string | null
 }
 
-export interface DonationRequest {
-  campaignId: string
+// PUT /donations/{id} (RF09): a campanha não muda e a data muda pelo reagendamento
+export interface DonationUpdateRequest {
   quantity: number
   notes?: string
   donationMethod: DonationMethod
@@ -166,6 +166,10 @@ export interface DonationRequest {
   donorNumber?: string
   donorComplement?: string
   isAnonymous: boolean
+}
+
+export interface DonationRequest extends DonationUpdateRequest {
+  campaignId: string
   scheduleDate: string
 }
 
@@ -188,7 +192,7 @@ export interface Schedule {
   campaignOwnerName: string | null
 }
 
-export type NotificationType = | 'DoacaoRecebida' | 'ReagendamentoSolicitado' | 'Reagendado' | 'DoacaoConcluida' | 'DoacaoCancelada' | 'DoacaoExpirada' | 'Lembrete'
+export type NotificationType = | 'DoacaoRecebida' | 'ReagendamentoSolicitado' | 'Reagendado' | 'DoacaoConcluida' | 'DoacaoCancelada' | 'DoacaoExpirada' | 'Lembrete' | 'DoacaoEditada'
 
 export interface AppNotification {
   id: string
