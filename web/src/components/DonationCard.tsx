@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { CheckCircle2, MapPin, Package, Phone, StickyNote, Truck, XCircle } from 'lucide-react'
+import { CheckCircle2, MapPin, Package, Pencil, Phone, StickyNote, Truck, XCircle } from 'lucide-react'
 import { RECEIVE_LABELS } from '../lib/campaignsEnums'
 import { STATUS } from '../lib/donationsEnums'
 import { digits } from '../lib/masks'
@@ -121,6 +121,14 @@ export function DonationCard({ donation: d, schedule, scheduleActions, view, bus
       {/* confirm donation and cancel donation */}
       {pending && (
         <footer className="mt-5 flex flex-wrap justify-end gap-3 border-t border-neutral-100 pt-4">
+          {view === 'donor' && (
+            <Link
+              to={`/donations/${d.id}/edit`}
+              className="flex gap-2 rounded-full border border-primary bg-white px-5 py-2 text-sm font-bold text-primary hover:bg-primary hover:text-white"
+            >
+              <Pencil size={20} aria-hidden /> Editar doação
+            </Link>
+          )}
           <button
             type="button"
             onClick={onCancel}

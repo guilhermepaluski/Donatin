@@ -50,7 +50,19 @@ public class Donation
   // RF09: o doador edita a própria doação enquanto ela está pendente
   public void UpdateDonation(decimal quantity, string? notes, DonationMethod donationMethod, string? donorCep, string? donorStreet, string? donorNeighborhood, string? donorNumber, string? donorComplement, bool isAnonymous)
   {
-    throw new NotImplementedException();
+    EnsurePending("editar");
+    QuantityBiggerThanZero(quantity);
+    ValidateDonorAddress(donationMethod, donorCep, donorStreet, donorNeighborhood, donorNumber);
+
+    if (isAnonymous && NeedsDonorAddress(donationMethod))
+      throw new ArgumentException("Em doações com coleta é necessário se identificar.");
+
+    Quantity = quantity;
+    Notes = string.IsNullOrWhiteSpace(notes) ? null : notes.Trim();
+    DonationMethod = donationMethod;
+    IsAnonymous = isAnonymous;
+
+    SetDonorAddress(donationMethod, donorCep, donorStreet, donorNeighborhood, donorNumber, donorComplement); // na entrega, apaga o endereço antigo (LGPD)
   }
 
   // RF20: o receptor confirmou que recebeu o item
