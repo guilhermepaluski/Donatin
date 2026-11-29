@@ -14,20 +14,21 @@ public class SchedulesControllerTests
   private readonly Mock<IScheduleRepository> _schedules = new();
   private readonly Mock<IDonationRepository> _donations = new();
   private readonly Mock<INotificationRepository> _notifications = new();
+  private readonly Mock<IItemRequestRepository> _itemRequests = new();
 
   private readonly Guid _ownerId = Guid.NewGuid();
   private readonly Guid _donorId = Guid.NewGuid();
 
   private SchedulesController ControllerLoggedAs(Guid userId)
   {
-    var controller = new SchedulesController(_schedules.Object, _donations.Object, _notifications.Object);
+    var controller = new SchedulesController(_schedules.Object, _donations.Object, _notifications.Object, _itemRequests.Object);
     TestData.LoginAs(controller, userId);
     return controller;
   }
 
   private SchedulesController ControllerWithoutLogin()
   {
-    var controller = new SchedulesController(_schedules.Object, _donations.Object, _notifications.Object);
+    var controller = new SchedulesController(_schedules.Object, _donations.Object, _notifications.Object, _itemRequests.Object);
     TestData.LoginWithClaim(controller, null);
     return controller;
   }
@@ -272,6 +273,124 @@ public class SchedulesControllerTests
     _schedules.Setup(r => r.GetScheduleByIdAsync(schedule.Id)).ReturnsAsync(schedule);
 
     var result = await ControllerLoggedAs(_ownerId).RefuseDonorSchedule(schedule.Id, null);
+
+    Assert.IsType<BadRequestObjectResult>(result.Result);
+  }
+
+  // ---------- pedido de item anunciado: mesmos endpoints, quem pediu propõe e o dono do anúncio recusa ----------
+
+  // pedido pendente do _donorId (quem pediu) num anúncio do _ownerId
+  private ItemRequest PendingItemRequest()
+  {
+    var request = TestData.ItemRequest(TestData.Advertisement(_ownerId), _donorId);
+    _itemRequests.Setup(r => r.GetRequestByIdAsync(request.Id)).ReturnsAsync(request);
+    _schedules.Setup(r => r.GetScheduleByIdAsync(request.Schedule!.Id)).ReturnsAsync(request.Schedule);
+    return request;
+  }
+
+  private static ScheduleCreateDTO ItemRequestDto(Guid itemRequestId, DateTime? date = null) =>
+    new() { ItemRequestId = itemRequestId, ScheduleDate = date ?? TestData.Future };
+
+  [Fact]
+  public async Task NewSchedule_PedidoComDataRecusada_ReagendaENotificaODonoDoAnuncio()
+  {
+    var request = PendingItemRequest();
+    request.Schedule!.RefuseSchedule("não posso");
+    var newDate = DateTime.UtcNow.AddDays(3);
+
+    var result = await ControllerLoggedAs(_donorId).NewSchedule(ItemRequestDto(request.Id, newDate));
+
+    var dto = Assert.IsType<ScheduleResponseDTO>(Assert.IsType<OkObjectResult>(result.Result).Value);
+    Assert.Equal(request.Id, dto.ItemRequestId);
+    Assert.Equal("Requester", dto.ViewerRole);
+    Assert.Equal(ScheduleStatus.Confirmado, request.Schedule.Status);
+    Assert.Equal(newDate, request.Schedule.ScheduleDate);
+    _notifications.Verify(r => r.AddAsync(It.Is<Notification>(n =>
+      n.UserId == _ownerId && n.ItemRequestId == request.Id && n.Type == NotificationType.Reagendado)), Times.Once);
+  }
+
+  [Fact]
+  public async Task NewSchedule_PedidoPeloDonoDoAnuncio_RetornaForbidden()
+  {
+    var request = PendingItemRequest();
+
+    var result = await ControllerLoggedAs(_ownerId).NewSchedule(ItemRequestDto(request.Id));
+
+    Assert.Equal(403, Assert.IsType<ObjectResult>(result.Result).StatusCode);
+  }
+
+  [Fact]
+  public async Task NewSchedule_PedidoConcluido_RetornaBadRequest()
+  {
+    var request = PendingItemRequest();
+    request.ConfirmRequest();
+
+    var result = await ControllerLoggedAs(_donorId).NewSchedule(ItemRequestDto(request.Id));
+
+    Assert.IsType<BadRequestObjectResult>(result.Result);
+  }
+
+  [Fact]
+  public async Task NewSchedule_PedidoComDataNoPassado_RetornaBadRequest() // RN04
+  {
+    var request = PendingItemRequest();
+
+    var result = await ControllerLoggedAs(_donorId).NewSchedule(ItemRequestDto(request.Id, DateTime.UtcNow.AddHours(-1)));
+
+    Assert.IsType<BadRequestObjectResult>(result.Result);
+  }
+
+  [Fact]
+  public async Task NewSchedule_PedidoInexistente_RetornaNotFound()
+  {
+    var result = await ControllerLoggedAs(_donorId).NewSchedule(ItemRequestDto(Guid.NewGuid()));
+
+    Assert.IsType<NotFoundObjectResult>(result.Result);
+  }
+
+  [Fact]
+  public async Task Refuse_PedidoPeloDonoDoAnuncio_RecusaComMotivoENotificaQuemPediu()
+  {
+    var request = PendingItemRequest();
+
+    var result = await ControllerLoggedAs(_ownerId).RefuseDonorSchedule(request.Schedule!.Id, new ScheduleRefuseDTO { Reason = "Vou viajar" });
+
+    var dto = Assert.IsType<ScheduleResponseDTO>(Assert.IsType<OkObjectResult>(result.Result).Value);
+    Assert.Equal("Owner", dto.ViewerRole);
+    Assert.Equal(ScheduleStatus.Recusado, request.Schedule.Status);
+    _notifications.Verify(r => r.AddAsync(It.Is<Notification>(n =>
+      n.UserId == _donorId && n.Type == NotificationType.ReagendamentoSolicitado && n.Content.Contains("Motivo: Vou viajar"))), Times.Once);
+    _schedules.Verify(r => r.SaveChangesAsync(), Times.Once);
+  }
+
+  [Fact]
+  public async Task Refuse_PedidoPorQuemPediu_RetornaForbidden()
+  {
+    var request = PendingItemRequest();
+
+    var result = await ControllerLoggedAs(_donorId).RefuseDonorSchedule(request.Schedule!.Id, null);
+
+    Assert.Equal(403, Assert.IsType<ObjectResult>(result.Result).StatusCode);
+  }
+
+  [Fact]
+  public async Task Refuse_PedidoCancelado_RetornaBadRequest()
+  {
+    var request = PendingItemRequest();
+    request.CancelRequest();
+
+    var result = await ControllerLoggedAs(_ownerId).RefuseDonorSchedule(request.Schedule!.Id, null);
+
+    Assert.IsType<BadRequestObjectResult>(result.Result);
+  }
+
+  [Fact]
+  public async Task Refuse_PedidoComDataJaRecusada_RetornaBadRequest()
+  {
+    var request = PendingItemRequest();
+    request.Schedule!.RefuseSchedule(null);
+
+    var result = await ControllerLoggedAs(_ownerId).RefuseDonorSchedule(request.Schedule.Id, null);
 
     Assert.IsType<BadRequestObjectResult>(result.Result);
   }

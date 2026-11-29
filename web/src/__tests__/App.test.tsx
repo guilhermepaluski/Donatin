@@ -11,7 +11,7 @@ const apiMock = vi.mocked(api)
 describe('App (rotas)', () => {
   beforeEach(() => {
     apiMock.mockReset()
-    routeApi(apiMock, { 'GET /campaigns/closest-to-goal?limit=3': [], 'GET /campaigns': [] })
+    routeApi(apiMock, { 'GET /campaigns/closest-to-goal?limit=3': [], 'GET /campaigns': [], 'GET /advertisements': [] })
   })
 
   it('"/" abre a home', async () => {
@@ -26,6 +26,13 @@ describe('App (rotas)', () => {
     render(<App />)
 
     expect(await screen.findByRole('button', { name: /entrar/i })).toBeInTheDocument()
+  })
+
+  it('"/advertisements" abre a lista de anúncios', async () => {
+    window.history.pushState({}, '', '/advertisements')
+    render(<App />)
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'Anúncios' })).toBeInTheDocument()
   })
 
   it('rota desconhecida volta para a home', async () => {

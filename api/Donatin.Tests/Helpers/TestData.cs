@@ -46,10 +46,10 @@ public static class TestData
     return schedule;
   }
 
-  // anúncio com retirada em Joinville (o endereço só é guardado quando há retirada)
+  // anúncio com coleta em Joinville (o endereço só é guardado quando quem pede vai buscar)
   public static Advertisement Advertisement(
     Guid? ownerId = null,
-    AdvertisementDeliveryOption option = AdvertisementDeliveryOption.Retirada,
+    ReceiveOption option = ReceiveOption.Coleta,
     decimal quantity = 10)
   {
     return new Advertisement(
@@ -63,14 +63,16 @@ public static class TestData
     Advertisement advertisement,
     Guid? requesterId = null,
     decimal quantity = 2,
-    ItemRequestMethod method = ItemRequestMethod.Retirada)
+    DonationMethod method = DonationMethod.Coleta)
   {
     var request = new ItemRequest(quantity, "obs", method,
       "89201000", "Rua A", "Bairro", "10", null,
       requesterId ?? Guid.NewGuid(), advertisement.Id);
 
+    var schedule = global::Donatin.Domain.Entities.Schedule.ForItemRequest(request.Id, Future);
+    SetPrivate(schedule, "ItemRequest", request);
     SetPrivate(request, "Advertisement", advertisement);
-    SetPrivate(request, "Schedule", global::Donatin.Domain.Entities.Schedule.ForItemRequest(request.Id, Future));
+    SetPrivate(request, "Schedule", schedule);
     return request;
   }
 

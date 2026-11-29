@@ -1,4 +1,5 @@
 using Donatin.Domain.Enums;
+using System.Text.RegularExpressions;
 
 namespace Donatin.Domain.Entities;
 
@@ -12,12 +13,12 @@ public class Advertisement
   public string Item { get; private set; } = string.Empty;
   public decimal Quantity { get; private set; }         // quantidade oferecida
   public decimal DeliveredAmount { get; private set; }  // quanto já foi entregue (pedidos confirmados)
-  public AdvertisementDeliveryOption DeliveryOption { get; private set; }
+  public ReceiveOption ReceiveOption { get; private set; } // Coleta: quem pedir busca · Entrega: o dono leva
   public string? ImageUrl { get; private set; }
   public bool IsActive { get; private set; }
   public DateTime CreatedAt { get; private set; }
 
-  // endereço de retirada (só é exigido quando quem pede vai buscar o item)
+  // endereço de retirada (só é exigido na coleta, quando quem pede vai buscar o item)
   public string? PickupCep { get; private set; }
   public string? PickupStreet { get; private set; }
   public string? PickupNeighborhood { get; private set; }
@@ -27,8 +28,8 @@ public class Advertisement
   public string? PickupUf { get; private set; }
 
   // propriedades CALCULADAS (não vão para o banco)
-  public decimal AvailableAmount => 0;
-  public bool IsSoldOut => false;
+  public decimal AvailableAmount => Quantity - DeliveredAmount;
+  public bool IsSoldOut => DeliveredAmount >= Quantity;
 
   // User FK (dono do anúncio)
   public Guid UserId { get; private set; }
@@ -37,25 +38,83 @@ public class Advertisement
   private Advertisement()
   { }
 
-  public Advertisement(string title, string description, CampaignCategory category, string item, decimal quantity, AdvertisementDeliveryOption deliveryOption, Guid userId, string? imageUrl, string? pickupCep = null, string? pickupStreet = null, string? pickupNeighborhood = null, string? pickupNumber = null, string? pickupComplement = null, string? pickupCity = null, string? pickupUf = null)
+  public Advertisement(string title, string description, CampaignCategory category, string item, decimal quantity, ReceiveOption receiveOption, Guid userId, string? imageUrl, string? pickupCep = null, string? pickupStreet = null, string? pickupNeighborhood = null, string? pickupNumber = null, string? pickupComplement = null, string? pickupCity = null, string? pickupUf = null)
   {
-    throw new NotImplementedException();
+    Id = Guid.NewGuid();
+    UserId = userId;
+    IsActive = true;
+    DeliveredAmount = 0;
+    CreatedAt = DateTime.UtcNow;
+
+    SetDetails(title, description, category, item, quantity, receiveOption, imageUrl, pickupCep, pickupStreet, pickupNeighborhood, pickupNumber, pickupComplement, pickupCity, pickupUf);
   }
 
   // PUT é uma troca completa dos dados (mesmas regras da criação)
-  public void UpdateAdvertisement(string title, string description, CampaignCategory category, string item, decimal quantity, AdvertisementDeliveryOption deliveryOption, string? imageUrl, string? pickupCep = null, string? pickupStreet = null, string? pickupNeighborhood = null, string? pickupNumber = null, string? pickupComplement = null, string? pickupCity = null, string? pickupUf = null)
+  public void UpdateAdvertisement(string title, string description, CampaignCategory category, string item, decimal quantity, ReceiveOption receiveOption, string? imageUrl, string? pickupCep = null, string? pickupStreet = null, string? pickupNeighborhood = null, string? pickupNumber = null, string? pickupComplement = null, string? pickupCity = null, string? pickupUf = null)
   {
-    throw new NotImplementedException();
+    if (!IsActive)
+      throw new InvalidOperationException("Não é possível editar um anúncio encerrado.");
+
+    if (quantity < DeliveredAmount)
+      throw new ArgumentException("A quantidade não pode ser menor que o que já foi entregue.", nameof(quantity));
+
+    SetDetails(title, description, category, item, quantity, receiveOption, imageUrl, pickupCep, pickupStreet, pickupNeighborhood, pickupNumber, pickupComplement, pickupCity, pickupUf);
   }
 
   // chamado quando o dono confirma que entregou um pedido
   public void AddDelivered(decimal amount)
   {
-    throw new NotImplementedException();
+    if (amount <= 0)
+      throw new ArgumentException("A quantidade entregue deve ser positiva.", nameof(amount));
+
+    DeliveredAmount += amount;
   }
 
   public void CloseAdvertisement()
   {
-    throw new NotImplementedException();
+    IsActive = false;
+  }
+
+  private void SetDetails(string title, string description, CampaignCategory category, string item, decimal quantity, ReceiveOption receiveOption, string? imageUrl, string? cep, string? street, string? neighborhood, string? number, string? complement, string? city, string? uf)
+  {
+    if (string.IsNullOrWhiteSpace(title))
+      throw new ArgumentException("O título é obrigatório.", nameof(title));
+
+    if (quantity <= 0)
+      throw new ArgumentException("A quantidade disponível deve ser maior que zero.", nameof(quantity));
+
+    var needsAddress = receiveOption != ReceiveOption.Entrega; // na coleta, quem pede precisa saber onde buscar
+    if (needsAddress)
+      ValidatePickupAddress(cep, street, neighborhood, number, city, uf);
+
+    Title = title.Trim();
+    Description = description.Trim();
+    Category = category;
+    Item = item.Trim();
+    Quantity = quantity;
+    ReceiveOption = receiveOption;
+    ImageUrl = string.IsNullOrWhiteSpace(imageUrl) ? null : imageUrl.Trim();
+
+    // só guarda o endereço quando ele é usado (LGPD)
+    PickupCep = needsAddress ? cep : null;
+    PickupStreet = needsAddress ? street!.Trim() : null;
+    PickupNeighborhood = needsAddress ? neighborhood!.Trim() : null;
+    PickupNumber = needsAddress ? number!.Trim() : null;
+    PickupComplement = needsAddress && !string.IsNullOrWhiteSpace(complement) ? complement.Trim() : null;
+    PickupCity = needsAddress ? city!.Trim() : null;
+    PickupUf = needsAddress ? uf!.ToUpperInvariant() : null;
+  }
+
+  private static void ValidatePickupAddress(string? cep, string? street, string? neighborhood, string? number, string? city, string? uf)
+  {
+    string?[] required = [street, neighborhood, number, city];
+    if (required.Any(string.IsNullOrWhiteSpace))
+      throw new ArgumentException("Informe rua, bairro, número e cidade do endereço de retirada.");
+
+    if (cep is null || !Regex.IsMatch(cep, @"^\d{8}$", RegexOptions.None, TimeSpan.FromMilliseconds(100)))
+      throw new ArgumentException("Informe o CEP do endereço de retirada (8 dígitos).");
+
+    if (uf is null || uf.Trim().Length != 2)
+      throw new ArgumentException("Informe o estado do endereço de retirada (ex.: SC).");
   }
 }

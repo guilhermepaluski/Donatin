@@ -25,7 +25,7 @@ public record AdvertisementCreateDTO
   public decimal Quantity { get; set; }
 
   [Required(ErrorMessage = "A forma de entrega do item é obrigatória.")]
-  public AdvertisementDeliveryOption DeliveryOption { get; set; }
+  public ReceiveOption ReceiveOption { get; set; }
 
   [OptionalUrl]
   public string? ImageUrl { get; set; }

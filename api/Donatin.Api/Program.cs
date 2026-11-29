@@ -21,6 +21,8 @@ builder.Services.AddScoped<ICampaignRepository, CampaignRepository>();
 builder.Services.AddScoped<IDonationRepository, DonationRepository>();
 builder.Services.AddScoped<IScheduleRepository, ScheduleRepository>();
 builder.Services.AddScoped<INotificationRepository, NotificationRepository>();
+builder.Services.AddScoped<IAdvertisementRepository, AdvertisementRepository>();
+builder.Services.AddScoped<IItemRequestRepository, ItemRequestRepository>();
 builder.Services.AddScoped<IImageStorage, BlobImageStorage>();
 
 // ConnectionString vem do .env / variável de ambiente

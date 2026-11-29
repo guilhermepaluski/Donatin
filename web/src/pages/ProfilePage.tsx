@@ -3,11 +3,11 @@ import { useForm, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { Link, useParams } from 'react-router-dom'
-import { Building2, CalendarDays, Camera, FileText, Hash, Mail, Map, MapPin, Pencil, Phone, User, type LucideIcon } from 'lucide-react'
+import { Building2, CalendarDays, Camera, FileText, Hash, Mail, MapPin, Pencil, Phone, User, type LucideIcon } from 'lucide-react'
 import { useAuth } from '../auth/AuthContext'
 import { api, ApiError } from '../lib/api'
 import { useFetch } from '../lib/useFetch'
-import { mapsUrl } from '../lib/maps'
+import { MapLink } from '../components/MapLink'
 import { digits, maskCep, maskCnpj, maskPhone, maskUf } from '../lib/masks'
 import { Avatar } from '../components/Avatar'
 import { Button } from '../components/PillButton'
@@ -81,11 +81,7 @@ export default function ProfilePage() {
     ...(p.phone ? [{ icon: Phone, label: 'Telefone', value: <a href={`tel:${digits(p.phone)}`} className="hover:underline">{p.phone}</a> }] : []),
     ...(p.cpfCnpj ? [{ icon: FileText, label: 'CNPJ', value: maskCnpj(p.cpfCnpj) }] : []),
     ...(p.address ? [{ icon: Building2, label: 'Endereço', value: p.address,
-        action: (
-          <a href={mapsUrl(p.address)} target="_blank" rel="noreferrer" className="flex gap-1 font-bold text-primary hover:underline">
-            <Map size={20}/> Ver no mapa
-          </a>
-        ),
+        action: <MapLink address={p.address} />,
       }] : []),
     ...(user && isMe ? [{ icon: CalendarDays, label: 'Membro desde', value: new Date(user.createdAt).toLocaleDateString('pt-BR') }] : []),
   ]

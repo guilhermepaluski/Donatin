@@ -2,17 +2,22 @@ import { useEffect, useState } from "react";
 import { useFetch } from './useFetch'
 import type { Campaign } from "../types";
 
-// URL = GET /campaigns?category=...&keyword=...
-export function useCampaigns(category: string, keyword: string) {
+// monta a query só com os filtros preenchidos: ?category=...&keyword=... (campanhas e anúncios)
+export function filtersQuery(category: string, keyword: string) {
   const params = new URLSearchParams()
-  
+
   if (category)
     params.set('category', category)
   if (keyword)
     params.set('keyword', keyword)
-  
+
   const query = params.toString()
-  const { data, ...rest } = useFetch<Campaign[]>(`/campaigns${query ? `?${query}` : ''}`)
+  return query ? `?${query}` : ''
+}
+
+// URL = GET /campaigns?category=...&keyword=...
+export function useCampaigns(category: string, keyword: string) {
+  const { data, ...rest } = useFetch<Campaign[]>(`/campaigns${filtersQuery(category, keyword)}`)
   return { campaigns: data ?? [], ...rest }
 }
 

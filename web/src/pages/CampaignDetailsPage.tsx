@@ -4,6 +4,7 @@ import { CalendarDays, HandHeart, MapPin, Package, Pencil, Truck, User2, XCircle
 import { categoryLabel, RECEIVE_LABELS } from '../lib/campaignsEnums'
 import { useCampaignDetails } from '../lib/useCampaigns'
 import { donationBlockedReason } from '../lib/donationRules'
+import { MapLink } from '../components/MapLink'
 import { useAuth } from '../auth/AuthContext'
 import { api, ApiError } from '../lib/api'
 
@@ -59,7 +60,7 @@ export default function CampaignDetailPage() {
     { icon: Package, label: 'Estamos arrecadando:', value: c.product },
     { icon: Truck, label: 'Método da doação:', value: RECEIVE_LABELS[c.receiveOption] }, // RECEIVE_LABELS from campaignsEnums.ts
     { icon: CalendarDays, label: 'Prazo:', value: new Date(c.conclusionDate).toLocaleDateString('pt-BR') },
-    ...(c.campaignDeliveryAddress ? [{ icon: MapPin, label: 'Local de entrega:', value: c.campaignDeliveryAddress }] : []),
+    ...(c.campaignDeliveryAddress ? [{ icon: MapPin, label: 'Local de entrega:', value: c.campaignDeliveryAddress, map: true }] : []),
   ]
 
   return (
@@ -123,12 +124,13 @@ export default function CampaignDetailPage() {
 
           {/* dados da campanha */}
           <dl className="mt-8 grid gap-4 sm:grid-cols-2">
-            {facts.map(({ icon: Icon, label, value }) => (
+            {facts.map(({ icon: Icon, label, value, map }) => (
               <div key={label} className="flex items-start gap-3 rounded-2xl bg-neutral-100 p-4">
                 <Icon size={22} aria-hidden className="mt-0.5 shrink-0 text-primary" />
                 <div>
                   <dt className="text-xs font-medium uppercase tracking-wide text-neutral-500">{label}</dt>
                   <dd className="font-bold text-dark">{value}</dd>
+                  {map && <dd className="mt-1"><MapLink address={value} /></dd>}
                 </div>
               </div>
             ))}

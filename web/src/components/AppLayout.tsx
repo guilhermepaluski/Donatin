@@ -12,6 +12,7 @@ export default function AppLayout() {
   const links = [
     { to: '/', label: 'Início', end: true },
     { to: '/campaigns', label: 'Campanhas', end: false },
+    { to: '/advertisements', label: 'Anúncios', end: false },
     { to: '/institutions', label: 'Instituições', end: false },
     { to: '/my-donations', label: 'Doações', end: false },
   ]

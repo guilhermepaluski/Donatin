@@ -6,15 +6,15 @@ namespace Donatin.Tests.Domain;
 
 public class ItemRequestTests
 {
-  private static ItemRequest New(ItemRequestMethod method, decimal quantity = 1, string? street = "Rua A", string? cep = "89201000") =>
+  private static ItemRequest New(DonationMethod method, decimal quantity = 1, string? street = "Rua A", string? cep = "89201000") =>
     new(quantity, "  obs  ", method, cep, street, "Bairro", "10", null, Guid.NewGuid(), Guid.NewGuid());
 
   [Fact]
   public void NovoPedido_NascePendente()
   {
-    var request = New(ItemRequestMethod.Retirada);
+    var request = New(DonationMethod.Coleta);
 
-    Assert.Equal(ItemRequestStatus.Pendente, request.Status);
+    Assert.Equal(DonationStatus.Pendente, request.Status);
     Assert.Equal("obs", request.Notes);
   }
 
@@ -23,25 +23,25 @@ public class ItemRequestTests
   [InlineData(-2)]
   public void Criar_ComQuantidadeMenorOuIgualAZero_LancaExcecao(decimal quantity)
   {
-    Assert.Throws<ArgumentException>(() => New(ItemRequestMethod.Retirada, quantity));
+    Assert.Throws<ArgumentException>(() => New(DonationMethod.Coleta, quantity));
   }
 
   [Fact]
   public void Criar_NaEntregaSemEndereco_LancaExcecao() // o dono precisa saber para onde levar
   {
-    Assert.Throws<ArgumentException>(() => New(ItemRequestMethod.Entrega, street: null));
+    Assert.Throws<ArgumentException>(() => New(DonationMethod.Entrega, street: null));
   }
 
   [Fact]
   public void Criar_NaEntregaComCepInvalido_LancaExcecao()
   {
-    Assert.Throws<ArgumentException>(() => New(ItemRequestMethod.Entrega, cep: "1"));
+    Assert.Throws<ArgumentException>(() => New(DonationMethod.Entrega, cep: "1"));
   }
 
   [Fact]
   public void Criar_NaRetirada_NaoGuardaOEndereco() // LGPD
   {
-    var request = New(ItemRequestMethod.Retirada);
+    var request = New(DonationMethod.Coleta);
 
     Assert.Null(request.RequesterCep);
     Assert.Null(request.RequesterStreet);
@@ -50,27 +50,27 @@ public class ItemRequestTests
   [Fact]
   public void ConfirmRequest_ConcluiOPedido()
   {
-    var request = New(ItemRequestMethod.Retirada);
+    var request = New(DonationMethod.Coleta);
 
     request.ConfirmRequest();
 
-    Assert.Equal(ItemRequestStatus.Concluido, request.Status);
+    Assert.Equal(DonationStatus.Concluida, request.Status);
   }
 
   [Fact]
   public void CancelRequest_CancelaOPedido()
   {
-    var request = New(ItemRequestMethod.Retirada);
+    var request = New(DonationMethod.Coleta);
 
     request.CancelRequest();
 
-    Assert.Equal(ItemRequestStatus.Cancelado, request.Status);
+    Assert.Equal(DonationStatus.Cancelada, request.Status);
   }
 
   [Fact]
   public void PedidoConcluido_NaoPodeSerCancelado()
   {
-    var request = New(ItemRequestMethod.Retirada);
+    var request = New(DonationMethod.Coleta);
     request.ConfirmRequest();
 
     Assert.Throws<InvalidOperationException>(request.CancelRequest);
@@ -93,7 +93,7 @@ public class ItemRequestTests
   {
     var requestId = Guid.NewGuid();
 
-    var notification = Notification.ForItemRequest(NotificationType.PedidoRecebido, "Novo pedido", Guid.NewGuid(), requestId);
+    var notification = Notification.ForItemRequest(NotificationType.DoacaoRecebida, "Novo pedido", Guid.NewGuid(), requestId);
 
     Assert.Equal(requestId, notification.ItemRequestId);
     Assert.Null(notification.DonationId);

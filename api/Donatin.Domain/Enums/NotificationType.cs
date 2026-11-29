@@ -9,8 +9,5 @@ public enum NotificationType
   DoacaoCancelada,
   DoacaoExpirada,
   Lembrete,
-  DoacaoEditada,
-  PedidoRecebido,
-  PedidoConcluido,
-  PedidoCancelado
+  DoacaoEditada
 }

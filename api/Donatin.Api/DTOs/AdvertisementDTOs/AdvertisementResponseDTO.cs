@@ -14,7 +14,7 @@ public class AdvertisementResponseDTO
   public decimal DeliveredAmount { get; set; }
   public decimal AvailableAmount { get; set; }
   public bool IsSoldOut { get; set; }
-  public AdvertisementDeliveryOption DeliveryOption { get; set; }
+  public ReceiveOption ReceiveOption { get; set; }
   public string? ImageUrl { get; set; }
   public bool IsActive { get; set; }
   public DateTime CreatedAt { get; set; }
@@ -33,7 +33,41 @@ public class AdvertisementResponseDTO
   public string? PickupCity { get; set; }
   public string? PickupUf { get; set; }
 
-  public static string? FormatPickupAddress(Advertisement? l) => throw new NotImplementedException();
+  // "Rua XV, 100 - Centro - Joinville/SC - Sala 2" (null quando o anúncio só faz entrega)
+  public static string? FormatPickupAddress(Advertisement? l)
+  {
+    if (l?.PickupStreet is null) return null;
 
-  public static AdvertisementResponseDTO FromEntity(Advertisement advertisement) => throw new NotImplementedException();
+    string?[] parts = [$"{l.PickupStreet}, {l.PickupNumber}", l.PickupNeighborhood, $"{l.PickupCity}/{l.PickupUf}", l.PickupComplement];
+    return string.Join(" - ", parts.Where(p => !string.IsNullOrWhiteSpace(p)));
+  }
+
+  public static AdvertisementResponseDTO FromEntity(Advertisement advertisement) => new()
+  {
+    Id = advertisement.Id,
+    Title = advertisement.Title,
+    Description = advertisement.Description,
+    Category = advertisement.Category,
+    Item = advertisement.Item,
+    Quantity = advertisement.Quantity,
+    DeliveredAmount = advertisement.DeliveredAmount,
+    AvailableAmount = advertisement.AvailableAmount,
+    IsSoldOut = advertisement.IsSoldOut,
+    ReceiveOption = advertisement.ReceiveOption,
+    ImageUrl = advertisement.ImageUrl,
+    IsActive = advertisement.IsActive,
+    CreatedAt = advertisement.CreatedAt,
+    UserId = advertisement.UserId,
+    OwnerName = advertisement.User?.Name,
+    OwnerCity = advertisement.User?.City,
+    OwnerUf = advertisement.User?.Uf,
+    PickupAddress = FormatPickupAddress(advertisement),
+    PickupCep = advertisement.PickupCep,
+    PickupStreet = advertisement.PickupStreet,
+    PickupNeighborhood = advertisement.PickupNeighborhood,
+    PickupNumber = advertisement.PickupNumber,
+    PickupComplement = advertisement.PickupComplement,
+    PickupCity = advertisement.PickupCity,
+    PickupUf = advertisement.PickupUf
+  };
 }

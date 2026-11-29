@@ -50,7 +50,7 @@ public class AdvertisementRepositoryTests
   public async Task SearchAvailableAsync_FiltraPorCategoriaEPalavraChave()
   {
     var chair = TestData.Advertisement(); // categoria Lazer, item "cadeira de rodas"
-    var other = new Advertisement("Kit de higiene", "Sabonetes", CampaignCategory.Higiene, "kits", 3, AdvertisementDeliveryOption.Entrega, Guid.NewGuid(), null);
+    var other = new Advertisement("Kit de higiene", "Sabonetes", CampaignCategory.Higiene, "kits", 3, ReceiveOption.Entrega, Guid.NewGuid(), null);
     await Seed(chair, other);
 
     await using var context = NewContext();

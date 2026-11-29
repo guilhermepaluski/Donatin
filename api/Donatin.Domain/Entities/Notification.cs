@@ -13,13 +13,23 @@ public class Notification
   // FKs
   public Guid UserId { get; private set; } // recipient
   public User? User { get; private set; }
-  public Guid DonationId { get; private set; }
+  // a notificação é sobre uma doação OU sobre um pedido de anúncio
+  public Guid? DonationId { get; private set; }
   public Donation? Donation { get; private set; }
   public Guid? ItemRequestId { get; private set; }
+  public ItemRequest? ItemRequest { get; private set; }
 
   private Notification() { }
 
-  public Notification(NotificationType type, string content, Guid userId, Guid donationId)
+  public Notification(NotificationType type, string content, Guid userId, Guid donationId) : this(type, content, userId)
+  {
+    DonationId = donationId;
+  }
+
+  public static Notification ForItemRequest(NotificationType type, string content, Guid userId, Guid itemRequestId) =>
+    new(type, content, userId) { ItemRequestId = itemRequestId };
+
+  private Notification(NotificationType type, string content, Guid userId)
   {
     if (string.IsNullOrWhiteSpace(content))
       throw new ArgumentException("O conteúdo da notificação é obrigatório.");
@@ -30,10 +40,7 @@ public class Notification
     Read = false;
     CreatedAt = DateTime.UtcNow;
     UserId = userId;
-    DonationId = donationId;
   }
-
-  public static Notification ForItemRequest(NotificationType type, string content, Guid userId, Guid itemRequestId) => throw new NotImplementedException();
 
   public void MarkAsRead()
   {

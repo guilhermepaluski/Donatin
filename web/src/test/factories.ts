@@ -1,4 +1,4 @@
-import type { AppNotification, Campaign, Donation, PublicProfile, Schedule, UserProfile } from '../types'
+import type { Advertisement, AppNotification, Campaign, Donation, ItemRequest, PublicProfile, Schedule, UserProfile } from '../types'
 
 // Fábricas de dados falsos no formato que a API devolve. Cada teste muda só o que importa.
 
@@ -93,6 +93,9 @@ export const makeSchedule = (over: Partial<Schedule> = {}): Schedule => ({
   campaignId: 'camp-1',
   campaignTitle: 'Agasalhos para o inverno',
   campaignOwnerName: 'Abrigo Esperança',
+  itemRequestId: null,
+  advertisementId: null,
+  advertisementTitle: null,
   ...over,
 })
 
@@ -103,6 +106,7 @@ export const makeNotification = (over: Partial<AppNotification> = {}): AppNotifi
   read: false,
   createdAt: '2026-01-02T12:00:00Z',
   donationId: 'don-1',
+  itemRequestId: null,
   ...over,
 })
 
@@ -117,5 +121,60 @@ export const makePublicProfile = (over: Partial<PublicProfile> = {}): PublicProf
   cpfCnpj: '12345678000199',
   phone: '(47) 98888-1111',
   address: 'Rua XV, 100 - Centro - Joinville/SC',
+  ...over,
+})
+
+export const makeAdvertisement = (over: Partial<Advertisement> = {}): Advertisement => ({
+  id: 'ad-1',
+  title: 'Cadeira de rodas',
+  description: 'Usada, em bom estado',
+  category: 'Lazer',
+  item: 'cadeira de rodas',
+  quantity: 3,
+  deliveredAmount: 1,
+  availableAmount: 2,
+  isSoldOut: false,
+  receiveOption: 'Coleta',
+  imageUrl: null,
+  isActive: true,
+  createdAt: '2026-01-01T12:00:00Z',
+  userId: 'owner-1',
+  ownerName: 'Abrigo Esperança',
+  ownerCity: 'Joinville',
+  ownerUf: 'SC',
+  pickupAddress: 'Rua XV, 100 - Centro - Joinville/SC',
+  pickupCep: '89201000',
+  pickupStreet: 'Rua XV',
+  pickupNeighborhood: 'Centro',
+  pickupNumber: '100',
+  pickupComplement: null,
+  pickupCity: 'Joinville',
+  pickupUf: 'SC',
+  ...over,
+})
+
+export const makeItemRequest = (over: Partial<ItemRequest> = {}): ItemRequest => ({
+  id: 'req-1',
+  quantity: 1,
+  notes: null,
+  donationMethod: 'Coleta',
+  status: 'Pendente',
+  requestedAt: '2026-01-02T12:00:00Z',
+  viewerRole: 'Requester',
+  userId: 'requester-1',
+  requesterName: 'João Silva',
+  requesterPhone: '(47) 97777-2222',
+  requesterAddress: null,
+  advertisementId: 'ad-1',
+  advertisementTitle: 'Cadeira de rodas',
+  advertisementItem: 'cadeira de rodas',
+  advertisementOwnerId: 'owner-1',
+  advertisementOwnerName: 'Abrigo Esperança',
+  advertisementOwnerPhone: '(47) 98888-1111',
+  pickupAddress: 'Rua XV, 100 - Centro - Joinville/SC',
+  scheduleId: 'sch-1',
+  scheduleDate: future(),
+  scheduleStatus: 'Confirmado',
+  cancellationReason: null,
   ...over,
 })

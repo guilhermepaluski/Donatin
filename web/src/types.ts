@@ -208,15 +208,18 @@ export interface Schedule {
   status: ScheduleStatus
   cancellationReason: string | null
   createdAt: string
-  viewerRole: 'Donor' | 'Owner'
-  donationId: string
+  viewerRole: 'Donor' | 'Owner' | 'Requester'
+  donationId: string | null
   donationMethod: DonationMethod
   donationStatus: DonationStatus
   quantity: number
   donorName: string | null
-  campaignId: string
+  campaignId: string | null
   campaignTitle: string | null
   campaignOwnerName: string | null
+  itemRequestId: string | null
+  advertisementId: string | null
+  advertisementTitle: string | null
 }
 
 export type NotificationType = | 'DoacaoRecebida' | 'ReagendamentoSolicitado' | 'Reagendado' | 'DoacaoConcluida' | 'DoacaoCancelada' | 'DoacaoExpirada' | 'Lembrete' | 'DoacaoEditada'
@@ -227,5 +230,94 @@ export interface AppNotification {
   content: string
   read: boolean
   createdAt: string
-  donationId: string
+  donationId: string | null
+  itemRequestId: string | null
+}
+
+// Espelha AdvertisementResponseDTO (GET /advertisements): quem tem um item oferece para quem precisar
+export interface Advertisement {
+  id: string
+  title: string
+  description: string
+  category: CampaignCategory
+  item: string
+  quantity: number
+  deliveredAmount: number
+  availableAmount: number
+  isSoldOut: boolean
+  receiveOption: ReceiveOption // Coleta: quem pedir busca · Entrega: o dono leva
+  imageUrl: string | null
+  isActive: boolean
+  createdAt: string
+  userId: string
+  ownerName: string | null
+  ownerCity: string | null
+  ownerUf: string | null
+  pickupAddress: string | null
+  // endereço separado (usado no formulário de edição)
+  pickupCep: string | null
+  pickupStreet: string | null
+  pickupNeighborhood: string | null
+  pickupNumber: string | null
+  pickupComplement: string | null
+  pickupCity: string | null
+  pickupUf: string | null
+}
+
+// POST /advertisements e PUT /advertisements/{id}
+export interface AdvertisementRequest {
+  title: string
+  description: string
+  category: CampaignCategory
+  item: string
+  quantity: number
+  receiveOption: ReceiveOption
+  imageUrl?: string
+  pickupCep?: string
+  pickupStreet?: string
+  pickupNeighborhood?: string
+  pickupNumber?: string
+  pickupComplement?: string
+  pickupCity?: string
+  pickupUf?: string
+}
+
+// Espelha ItemRequestResponseDTO (GET /item-requests/...): o pedido de um item anunciado
+export interface ItemRequest {
+  id: string
+  quantity: number
+  notes: string | null
+  donationMethod: DonationMethod
+  status: DonationStatus
+  requestedAt: string
+  viewerRole: 'Requester' | 'Owner'
+  userId: string
+  requesterName: string | null
+  requesterPhone: string | null
+  requesterAddress: string | null // só na entrega
+  advertisementId: string
+  advertisementTitle: string | null
+  advertisementItem: string | null
+  advertisementOwnerId: string | null
+  advertisementOwnerName: string | null
+  advertisementOwnerPhone: string | null
+  pickupAddress: string | null // só na coleta
+  scheduleId: string | null
+  scheduleDate: string | null
+  scheduleStatus: ScheduleStatus | null
+  cancellationReason: string | null
+}
+
+// POST /item-requests
+export interface ItemRequestRequest {
+  advertisementId: string
+  quantity: number
+  notes?: string
+  donationMethod: DonationMethod
+  requesterCep?: string
+  requesterStreet?: string
+  requesterNeighborhood?: string
+  requesterNumber?: string
+  requesterComplement?: string
+  scheduleDate: string
 }

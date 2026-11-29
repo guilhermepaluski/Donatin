@@ -33,7 +33,7 @@ public class ItemRequestRepositoryTests
   public async Task AddWithScheduleAsync_GravaOPedidoEOAgendamentoJuntos()
   {
     var (requester, advertisement) = await SeedAdvertisement();
-    var request = new ItemRequest(1, null, ItemRequestMethod.Retirada, null, null, null, null, null, requester.Id, advertisement.Id);
+    var request = new ItemRequest(1, null, DonationMethod.Coleta, null, null, null, null, null, requester.Id, advertisement.Id);
 
     await using (var context = NewContext())
     {
@@ -52,7 +52,7 @@ public class ItemRequestRepositoryTests
   public async Task GetRequestByUserIdEByAdvertisementId_FiltramOsPedidos()
   {
     var (requester, advertisement) = await SeedAdvertisement();
-    var request = new ItemRequest(1, null, ItemRequestMethod.Retirada, null, null, null, null, null, requester.Id, advertisement.Id);
+    var request = new ItemRequest(1, null, DonationMethod.Coleta, null, null, null, null, null, requester.Id, advertisement.Id);
     await using (var context = NewContext())
     {
       var repository = new ItemRequestRepository(context);
@@ -63,7 +63,7 @@ public class ItemRequestRepositoryTests
 
     await using var check = NewContext();
     var repo = new ItemRequestRepository(check);
-    Assert.Equal(ItemRequestStatus.Cancelado, Assert.Single(await repo.GetRequestByUserIdAsync(requester.Id)).Status);
+    Assert.Equal(DonationStatus.Cancelada, Assert.Single(await repo.GetRequestByUserIdAsync(requester.Id)).Status);
     Assert.Single(await repo.GetRequestByAdvertisementIdAsync(advertisement.Id));
     Assert.Empty(await repo.GetRequestByAdvertisementIdAsync(Guid.NewGuid()));
   }

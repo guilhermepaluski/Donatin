@@ -13,8 +13,8 @@ public record ItemRequestCreateDTO
   [StringLength(400, ErrorMessage = "A observação não deve exceder 400 caracteres.")]
   public string? Notes { get; set; }
 
-  // só precisa vir quando o anúncio aceita retirada e entrega (quem pede escolhe)
-  public ItemRequestMethod? DeliveryMethod { get; set; }
+  // só precisa vir quando o anúncio aceita coleta e entrega (quem pede escolhe)
+  public DonationMethod? DonationMethod { get; set; }
 
   [RegularExpression(@"^\d{8}$", ErrorMessage = "O CEP deve conter exatamente 8 dígitos.")]
   public string? RequesterCep { get; set; }

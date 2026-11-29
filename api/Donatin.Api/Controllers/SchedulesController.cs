@@ -16,12 +16,14 @@ public class SchedulesController : ControllerBase
   private readonly IScheduleRepository _scheduleRepository;
   private readonly IDonationRepository _donationRepository;
   private readonly INotificationRepository _notificationRepository;
+  private readonly IItemRequestRepository _itemRequestRepository;
 
-  public SchedulesController(IScheduleRepository scheduleRepository, IDonationRepository donationRepository, INotificationRepository notificationRepository)
+  public SchedulesController(IScheduleRepository scheduleRepository, IDonationRepository donationRepository, INotificationRepository notificationRepository, IItemRequestRepository itemRequestRepository)
   {
     _scheduleRepository = scheduleRepository;
     _donationRepository = donationRepository;
     _notificationRepository = notificationRepository;
+    _itemRequestRepository = itemRequestRepository;
   }
 
   private Task Notify(Guid recipientId, Guid senderId, Guid donationId, NotificationType type, string content)
@@ -30,6 +32,9 @@ public class SchedulesController : ControllerBase
       ? Task.CompletedTask
       : _notificationRepository.AddAsync(new Notification(type, content, recipientId, donationId));
   }
+
+  private Task NotifyItemRequest(Guid recipientId, Guid itemRequestId, NotificationType type, string content) =>
+    _notificationRepository.AddAsync(Notification.ForItemRequest(type, content, recipientId, itemRequestId));
 
   private bool TryGetUserId(out Guid userId)
   {
@@ -68,7 +73,10 @@ public class SchedulesController : ControllerBase
     if (!TryGetUserId(out var userId))
       return Unauthorized(new { message = "Usuário não autenticado." });
 
-    var donation = await _donationRepository.GetDonationByIdAsync(dto.DonationId);
+    if (dto.ItemRequestId is { } itemRequestId)
+      return await NewItemRequestSchedule(itemRequestId, dto.ScheduleDate, userId);
+
+    var donation = await _donationRepository.GetDonationByIdAsync(dto.DonationId ?? Guid.Empty);
     if (donation == null)
       return NotFound(new { message = "Doação não encontrada." });
 
@@ -121,6 +129,9 @@ public class SchedulesController : ControllerBase
     if (schedule == null)
       return NotFound(new { message = "Agendamento não encontrado." });
 
+    if (schedule.ItemRequest is { } itemRequest)
+      return await RefuseItemRequestSchedule(schedule, itemRequest, dto?.Reason, userId);
+
     if (schedule.Donation!.Campaign!.UserId != userId)
       return StatusCode(403, new { message = "Apenas quem criou a campanha pode recusar o agendamento." });
 
@@ -132,12 +143,68 @@ public class SchedulesController : ControllerBase
       schedule.RefuseSchedule(dto?.Reason);
 
       var reason = string.IsNullOrWhiteSpace(dto?.Reason) ? "" : $" Motivo: {dto!.Reason.Trim()}";
-      await Notify(schedule.Donation.UserId, userId, schedule.DonationId, NotificationType.ReagendamentoSolicitado, $"O dono da campanha \"{schedule.Donation.Campaign.Title}\" pediu outra data para a sua doação.{reason}");
+      await Notify(schedule.Donation.UserId, userId, schedule.Donation.Id, NotificationType.ReagendamentoSolicitado, $"O dono da campanha \"{schedule.Donation.Campaign.Title}\" pediu outra data para a sua doação.{reason}");
 
       await _scheduleRepository.SaveChangesAsync();
       return Ok(ScheduleResponseDTO.FromEntity(schedule, userId));
     }
     catch (Exception ex) when (ex is ArgumentException or InvalidOperationException)
+    {
+      return BadRequest(new { message = ex.Message });
+    }
+  }
+
+  // ---------- agendamento de um pedido de item anunciado (mesmas regras da doação) ----------
+
+  // quem pediu propõe uma nova data
+  private async Task<ActionResult<ScheduleResponseDTO>> NewItemRequestSchedule(Guid itemRequestId, DateTime scheduleDate, Guid userId)
+  {
+    var request = await _itemRequestRepository.GetRequestByIdAsync(itemRequestId);
+    if (request?.Schedule == null)
+      return NotFound(new { message = "Pedido não encontrado." });
+
+    if (request.UserId != userId)
+      return StatusCode(403, new { message = "Apenas quem fez o pedido pode propor um agendamento." });
+
+    if (request.Status != DonationStatus.Pendente)
+      return BadRequest(new { message = "Só é possível agendar pedidos pendentes." });
+
+    try
+    {
+      request.Schedule.Reschedule(scheduleDate);
+
+      await NotifyItemRequest(request.Advertisement!.UserId, request.Id, NotificationType.Reagendado, $"Quem pediu escolheu uma nova data para o pedido do anúncio \"{request.Advertisement.Title}\".");
+      await _scheduleRepository.SaveChangesAsync();
+
+      var updated = await _scheduleRepository.GetScheduleByIdAsync(request.Schedule.Id);
+      return Ok(ScheduleResponseDTO.FromEntity(updated!, userId));
+    }
+    catch (ArgumentException ex)
+    {
+      return BadRequest(new { message = ex.Message });
+    }
+  }
+
+  // o dono do anúncio pede outra data (RN08)
+  private async Task<ActionResult<ScheduleResponseDTO>> RefuseItemRequestSchedule(Schedule schedule, ItemRequest request, string? reason, Guid userId)
+  {
+    if (request.Advertisement!.UserId != userId)
+      return StatusCode(403, new { message = "Apenas quem criou o anúncio pode recusar o agendamento." });
+
+    if (request.Status != DonationStatus.Pendente)
+      return BadRequest(new { message = "Só é possível recusar o agendamento de um pedido pendente." });
+
+    try
+    {
+      schedule.RefuseSchedule(reason);
+
+      var why = string.IsNullOrWhiteSpace(reason) ? "" : $" Motivo: {reason.Trim()}";
+      await NotifyItemRequest(request.UserId, request.Id, NotificationType.ReagendamentoSolicitado, $"O dono do anúncio \"{request.Advertisement.Title}\" pediu outra data para o seu pedido.{why}");
+
+      await _scheduleRepository.SaveChangesAsync();
+      return Ok(ScheduleResponseDTO.FromEntity(schedule, userId));
+    }
+    catch (InvalidOperationException ex)
     {
       return BadRequest(new { message = ex.Message });
     }

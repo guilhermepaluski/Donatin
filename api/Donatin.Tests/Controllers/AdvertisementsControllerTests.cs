@@ -35,7 +35,7 @@ public class AdvertisementsControllerTests
     Category = CampaignCategory.Lazer,
     Item = "cadeira de rodas",
     Quantity = 1,
-    DeliveryOption = AdvertisementDeliveryOption.Entrega
+    ReceiveOption = ReceiveOption.Entrega
   };
 
   private static AdvertisementUpdateDTO UpdateDto(decimal quantity = 3) => new()
@@ -45,7 +45,7 @@ public class AdvertisementsControllerTests
     Category = CampaignCategory.Higiene,
     Item = "andador",
     Quantity = quantity,
-    DeliveryOption = AdvertisementDeliveryOption.Entrega
+    ReceiveOption = ReceiveOption.Entrega
   };
 
   private Advertisement Existing()
@@ -116,7 +116,7 @@ public class AdvertisementsControllerTests
   [Fact]
   public async Task Create_RetiradaSemEndereco_RetornaBadRequest()
   {
-    var dto = CreateDto() with { DeliveryOption = AdvertisementDeliveryOption.Retirada };
+    var dto = CreateDto() with { ReceiveOption = ReceiveOption.Coleta };
 
     var result = await ControllerLoggedAs(_ownerId).Create(dto);
 

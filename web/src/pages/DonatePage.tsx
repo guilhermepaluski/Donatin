@@ -7,7 +7,8 @@ import { ArrowLeft, CalendarDays, HandHeart, Hash, MapPin, Package, Truck } from
 import { Button } from '../components/PillButton'
 import { TextField } from '../components/TextField'
 import { Field, box } from '../components/FieldBox'
-import { categoryLabel, RECEIVE_LABELS } from '../lib/campaignsEnums'
+import { RECEIVE_LABELS } from '../lib/campaignsEnums'
+import { SummaryAside } from '../components/SummaryAside'
 import { digits, maskCep } from '../lib/masks'
 import type { Campaign, Donation, DonationRequest, DonationUpdateRequest } from '../types'
 import { api, ApiError } from '../lib/api'
@@ -392,46 +393,32 @@ function DonationScreen({ campaign: c, donation }: { campaign: Campaign; donatio
       <div className="grid gap-8 lg:grid-cols-[1fr_30rem] lg:items-start">
         <DonationForms campaign={c} donation={donation} />
 
-        {/* resumo da campanha (no celular aparece antes do formulário) */}
-        <aside aria-label="Resumo da campanha" className="order-first space-y-4 rounded-3xl border border-neutral-200 bg-white p-5 lg:sticky lg:top-24 lg:order-last">
-          <div className="relative aspect-4/3 overflow-hidden rounded-2xl bg-neutral-100">
-            {c.imageUrl ? (
-              <img src={c.imageUrl} alt="" className="absolute inset-0 size-full object-cover" />
-            ) : (
-              <div className="grid size-full place-items-center text-primary/40">
-                <HandHeart size={56} aria-hidden />
-              </div>
-            )}
+        <SummaryAside
+          label="Resumo da campanha"
+          imageUrl={c.imageUrl}
+          fallbackIcon={HandHeart}
+          category={c.category}
+          title={c.title}
+          owner={c.ownerCampaignName && `${c.ownerCampaignName}${c.ownerCampaignCity ? ` · ${c.ownerCampaignCity}/${c.ownerCampaignUf}` : ''}`}
+          items={[
+            { icon: Truck, text: RECEIVE_LABELS[c.receiveOption] },
+            { icon: CalendarDays, text: `Até ${new Date(c.conclusionDate).toLocaleDateString('pt-BR')}` },
+          ]}
+        >
+          <div
+            role="progressbar"
+            aria-valuenow={percent}
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-label="Progresso da campanha"
+            className="h-1.5 overflow-hidden rounded-full bg-neutral-200"
+          >
+            <div className="h-full rounded-full bg-primary" style={{ width: `${percent}%` }} />
           </div>
-          <span className="inline-block rounded-full bg-primary px-3 py-1 text-xs font-bold tracking-wide text-white">
-            {categoryLabel(c.category)}
-          </span>
-          <h2 className="text-lg capitalize font-bold leading-snug text-dark">{c.title}</h2>
-          {c.ownerCampaignName && (
-            <p className="text-sm text-neutral-600">
-              {c.ownerCampaignName}{c.ownerCampaignCity && ` · ${c.ownerCampaignCity}/${c.ownerCampaignUf}`}
-            </p>
-          )}
-          <div>
-            <div
-              role="progressbar"
-              aria-valuenow={percent}
-              aria-valuemin={0}
-              aria-valuemax={100}
-              aria-label="Progresso da campanha"
-              className="h-1.5 overflow-hidden rounded-full bg-neutral-200"
-            >
-              <div className="h-full rounded-full bg-primary" style={{ width: `${percent}%` }} />
-            </div>
-            <p className="mt-2 text-sm text-neutral-600">
-              <b className="text-dark">{c.currentAmount}</b> de {c.goalAmount} {c.product} · {percent}%
-            </p>
-          </div>
-          <ul className="space-y-2 text-sm text-neutral-600">
-            <li className="flex items-center gap-2"><Truck size={16} aria-hidden className="text-primary" /> {RECEIVE_LABELS[c.receiveOption]}</li>
-            <li className="flex items-center gap-2"><CalendarDays size={16} aria-hidden className="text-primary" /> Até {new Date(c.conclusionDate).toLocaleDateString('pt-BR')}</li>
-          </ul>
-        </aside>
+          <p className="mt-2 text-sm text-neutral-600">
+            <b className="text-dark">{c.currentAmount}</b> de {c.goalAmount} {c.product} · {percent}%
+          </p>
+        </SummaryAside>
       </div>
     </div>
   )

@@ -22,6 +22,81 @@ namespace Donatin.Infrastructure.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("Donatin.Domain.Entities.Advertisement", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Category")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<decimal>("DeliveredAmount")
+                        .HasColumnType("numeric");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)");
+
+                    b.Property<string>("ImageUrl")
+                        .HasColumnType("text");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Item")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<string>("PickupCep")
+                        .HasColumnType("text");
+
+                    b.Property<string>("PickupCity")
+                        .HasColumnType("text");
+
+                    b.Property<string>("PickupComplement")
+                        .HasColumnType("text");
+
+                    b.Property<string>("PickupNeighborhood")
+                        .HasColumnType("text");
+
+                    b.Property<string>("PickupNumber")
+                        .HasColumnType("text");
+
+                    b.Property<string>("PickupStreet")
+                        .HasColumnType("text");
+
+                    b.Property<string>("PickupUf")
+                        .HasColumnType("text");
+
+                    b.Property<decimal>("Quantity")
+                        .HasColumnType("numeric");
+
+                    b.Property<string>("ReceiveOption")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("Advertisements");
+                });
+
             modelBuilder.Entity("Donatin.Domain.Entities.Campaign", b =>
                 {
                     b.Property<Guid>("Id")
@@ -159,6 +234,62 @@ namespace Donatin.Infrastructure.Migrations
                     b.ToTable("Donations");
                 });
 
+            modelBuilder.Entity("Donatin.Domain.Entities.ItemRequest", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("AdvertisementId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("DonationMethod")
+                        .IsRequired()
+                        .HasMaxLength(7)
+                        .HasColumnType("character varying(7)");
+
+                    b.Property<string>("Notes")
+                        .HasMaxLength(400)
+                        .HasColumnType("character varying(400)");
+
+                    b.Property<decimal>("Quantity")
+                        .HasColumnType("numeric");
+
+                    b.Property<DateTime>("RequestedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("RequesterCep")
+                        .HasColumnType("text");
+
+                    b.Property<string>("RequesterComplement")
+                        .HasColumnType("text");
+
+                    b.Property<string>("RequesterNeighborhood")
+                        .HasColumnType("text");
+
+                    b.Property<string>("RequesterNumber")
+                        .HasColumnType("text");
+
+                    b.Property<string>("RequesterStreet")
+                        .HasColumnType("text");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AdvertisementId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("ItemRequests");
+                });
+
             modelBuilder.Entity("Donatin.Domain.Entities.Notification", b =>
                 {
                     b.Property<Guid>("Id")
@@ -173,7 +304,10 @@ namespace Donatin.Infrastructure.Migrations
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<Guid>("DonationId")
+                    b.Property<Guid?>("DonationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("ItemRequestId")
                         .HasColumnType("uuid");
 
                     b.Property<bool>("Read")
@@ -190,6 +324,8 @@ namespace Donatin.Infrastructure.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("DonationId");
+
+                    b.HasIndex("ItemRequestId");
 
                     b.HasIndex("UserId", "CreatedAt");
 
@@ -209,7 +345,10 @@ namespace Donatin.Infrastructure.Migrations
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<Guid>("DonationId")
+                    b.Property<Guid?>("DonationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("ItemRequestId")
                         .HasColumnType("uuid");
 
                     b.Property<DateTime>("ScheduleDate")
@@ -223,6 +362,9 @@ namespace Donatin.Infrastructure.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("DonationId")
+                        .IsUnique();
+
+                    b.HasIndex("ItemRequestId")
                         .IsUnique();
 
                     b.ToTable("Schedules");
@@ -309,6 +451,17 @@ namespace Donatin.Infrastructure.Migrations
                     b.ToTable("Users");
                 });
 
+            modelBuilder.Entity("Donatin.Domain.Entities.Advertisement", b =>
+                {
+                    b.HasOne("Donatin.Domain.Entities.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("Donatin.Domain.Entities.Campaign", b =>
                 {
                     b.HasOne("Donatin.Domain.Entities.User", "User")
@@ -339,13 +492,36 @@ namespace Donatin.Infrastructure.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("Donatin.Domain.Entities.ItemRequest", b =>
+                {
+                    b.HasOne("Donatin.Domain.Entities.Advertisement", "Advertisement")
+                        .WithMany()
+                        .HasForeignKey("AdvertisementId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Donatin.Domain.Entities.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Advertisement");
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("Donatin.Domain.Entities.Notification", b =>
                 {
                     b.HasOne("Donatin.Domain.Entities.Donation", "Donation")
                         .WithMany()
                         .HasForeignKey("DonationId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.Cascade);
+
+                    b.HasOne("Donatin.Domain.Entities.ItemRequest", "ItemRequest")
+                        .WithMany()
+                        .HasForeignKey("ItemRequestId")
+                        .OnDelete(DeleteBehavior.Cascade);
 
                     b.HasOne("Donatin.Domain.Entities.User", "User")
                         .WithMany()
@@ -355,6 +531,8 @@ namespace Donatin.Infrastructure.Migrations
 
                     b.Navigation("Donation");
 
+                    b.Navigation("ItemRequest");
+
                     b.Navigation("User");
                 });
 
@@ -363,10 +541,21 @@ namespace Donatin.Infrastructure.Migrations
                     b.HasOne("Donatin.Domain.Entities.Donation", "Donation")
                         .WithOne()
                         .HasForeignKey("Donatin.Domain.Entities.Schedule", "DonationId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Donatin.Domain.Entities.ItemRequest", "ItemRequest")
+                        .WithOne("Schedule")
+                        .HasForeignKey("Donatin.Domain.Entities.Schedule", "ItemRequestId")
+                        .OnDelete(DeleteBehavior.Restrict);
 
                     b.Navigation("Donation");
+
+                    b.Navigation("ItemRequest");
+                });
+
+            modelBuilder.Entity("Donatin.Domain.Entities.ItemRequest", b =>
+                {
+                    b.Navigation("Schedule");
                 });
 #pragma warning restore 612, 618
         }

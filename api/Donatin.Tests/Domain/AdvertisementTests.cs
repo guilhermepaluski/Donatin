@@ -6,7 +6,7 @@ namespace Donatin.Tests.Domain;
 
 public class AdvertisementTests
 {
-  private static Advertisement New(AdvertisementDeliveryOption option, string? cep = "89201000", string? street = "Rua XV", string? uf = "SC") =>
+  private static Advertisement New(ReceiveOption option, string? cep = "89201000", string? street = "Rua XV", string? uf = "SC") =>
     new("Cadeira", "desc", CampaignCategory.Lazer, "cadeira", 3, option, Guid.NewGuid(), null,
         cep, street, "Centro", "100", null, "Joinville", uf);
 
@@ -27,7 +27,7 @@ public class AdvertisementTests
   public void Criar_SemTitulo_LancaExcecao(string title)
   {
     Assert.Throws<ArgumentException>(() => new Advertisement(title, "desc", CampaignCategory.Lazer, "cadeira", 1,
-      AdvertisementDeliveryOption.Entrega, Guid.NewGuid(), null));
+      ReceiveOption.Entrega, Guid.NewGuid(), null));
   }
 
   [Theory]
@@ -39,9 +39,9 @@ public class AdvertisementTests
   }
 
   [Theory]
-  [InlineData(AdvertisementDeliveryOption.Retirada)]
-  [InlineData(AdvertisementDeliveryOption.RetiradaOuEntrega)]
-  public void Criar_ComRetiradaSemEndereco_LancaExcecao(AdvertisementDeliveryOption option)
+  [InlineData(ReceiveOption.Coleta)]
+  [InlineData(ReceiveOption.ColetaOuEntrega)]
+  public void Criar_ComRetiradaSemEndereco_LancaExcecao(ReceiveOption option)
   {
     Assert.Throws<ArgumentException>(() => New(option, street: null));
   }
@@ -49,19 +49,19 @@ public class AdvertisementTests
   [Fact]
   public void Criar_ComRetiradaECepInvalido_LancaExcecao()
   {
-    Assert.Throws<ArgumentException>(() => New(AdvertisementDeliveryOption.Retirada, cep: "123"));
+    Assert.Throws<ArgumentException>(() => New(ReceiveOption.Coleta, cep: "123"));
   }
 
   [Fact]
   public void Criar_ComRetiradaSemUf_LancaExcecao()
   {
-    Assert.Throws<ArgumentException>(() => New(AdvertisementDeliveryOption.Retirada, uf: null));
+    Assert.Throws<ArgumentException>(() => New(ReceiveOption.Coleta, uf: null));
   }
 
   [Fact]
   public void Criar_SoComEntrega_NaoGuardaEndereco() // LGPD: o dono leva o item, ninguém precisa do endereço dele
   {
-    var advertisement = New(AdvertisementDeliveryOption.Entrega);
+    var advertisement = New(ReceiveOption.Entrega);
 
     Assert.Null(advertisement.PickupCep);
     Assert.Null(advertisement.PickupStreet);
@@ -90,11 +90,11 @@ public class AdvertisementTests
   {
     var advertisement = TestData.Advertisement();
 
-    advertisement.UpdateAdvertisement("Andador", "Novo texto", CampaignCategory.Higiene, "andador", 4, AdvertisementDeliveryOption.Entrega, null);
+    advertisement.UpdateAdvertisement("Andador", "Novo texto", CampaignCategory.Higiene, "andador", 4, ReceiveOption.Entrega, null);
 
     Assert.Equal("Andador", advertisement.Title);
     Assert.Equal(4, advertisement.Quantity);
-    Assert.Equal(AdvertisementDeliveryOption.Entrega, advertisement.DeliveryOption);
+    Assert.Equal(ReceiveOption.Entrega, advertisement.ReceiveOption);
     Assert.Null(advertisement.PickupStreet); // passou a ser só entrega: o endereço some
   }
 
@@ -105,7 +105,7 @@ public class AdvertisementTests
     advertisement.AddDelivered(3);
 
     Assert.Throws<ArgumentException>(() =>
-      advertisement.UpdateAdvertisement("Cadeira", "desc", CampaignCategory.Lazer, "cadeira", 2, AdvertisementDeliveryOption.Entrega, null));
+      advertisement.UpdateAdvertisement("Cadeira", "desc", CampaignCategory.Lazer, "cadeira", 2, ReceiveOption.Entrega, null));
   }
 
   [Fact]
@@ -115,6 +115,6 @@ public class AdvertisementTests
     advertisement.CloseAdvertisement();
 
     Assert.Throws<InvalidOperationException>(() =>
-      advertisement.UpdateAdvertisement("Cadeira", "desc", CampaignCategory.Lazer, "cadeira", 2, AdvertisementDeliveryOption.Entrega, null));
+      advertisement.UpdateAdvertisement("Cadeira", "desc", CampaignCategory.Lazer, "cadeira", 2, ReceiveOption.Entrega, null));
   }
 }
