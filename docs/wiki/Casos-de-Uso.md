@@ -32,11 +32,12 @@ flowchart LR
         UC11(["UC11 Editar ou cancelar doação"])
         UC12(["UC12 Acompanhar doações e notificações"])
         UC13(["UC13 Encontrar instituições"])
+        UC14(["UC14 Acompanhar o impacto"])
     end
 
-    V --- UC01 & UC02 & UC03 & UC04 & UC13
-    D --- UC05 & UC07 & UC09 & UC11 & UC12
-    R --- UC05 & UC06 & UC08 & UC10 & UC11 & UC12
+    V --- UC01 & UC02 & UC03 & UC04 & UC13 & UC14
+    D --- UC05 & UC07 & UC09 & UC11 & UC12 & UC14
+    R --- UC05 & UC06 & UC08 & UC10 & UC11 & UC12 & UC14
 ```
 
 ## Descrição
@@ -103,3 +104,9 @@ flowchart LR
 - **Ator:** Visitante, Doador
 - **Fluxo principal:** abre "Instituições" no menu → vê as instituições cadastradas (quem tem CNPJ), primeiro as que têm campanhas ativas → pode buscar por nome, cidade ou bairro → em cada card vê cidade, endereço, telefone e quantas campanhas ativas ela tem → "Ver no mapa" abre o Google Maps com o endereço; o nome leva ao perfil público (UC04).
 - **Alternativos:** nenhuma instituição encontrada → mensagem para tentar outra busca. Instituição sem endereço completo → o card não mostra o endereço nem o "Ver no mapa".
+
+### UC14 — Acompanhar o impacto (RF27)
+- **Ator:** Doador, Receptor (impacto pessoal) · Visitante (impacto da plataforma)
+- **Fluxo principal (pessoal):** abre a página Doações → o painel "Seu impacto" mostra os itens doados, as doações concluídas, as campanhas ajudadas e os itens por categoria; quem tem campanhas vê também os itens recebidos nelas.
+- **Fluxo principal (plataforma):** na Home, a faixa mostra os itens doados, as doações concluídas, as instituições e as campanhas ativas de todo o Donatin.
+- **Regra:** só contam as doações **concluídas** (confirmadas pelo receptor), como na métrica "impacto estimado" do RFC. Sem nenhuma concluída, o painel explica quando o impacto vai aparecer.

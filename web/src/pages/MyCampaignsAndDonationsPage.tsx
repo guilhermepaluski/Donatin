@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { DonationCard } from '../components/DonationCard'
+import { ImpactSummary } from '../components/ImpactSummary'
 import { Field, box } from '../components/FieldBox'
 import { STATUS, STATUS_LIST } from '../lib/donationsEnums'
 import { useFetch } from '../lib/useFetch'
@@ -136,6 +137,8 @@ export default function MyCampaignsAndDonationsPage() {
         <h1 className="text-3xl font-extrabold tracking-tight text-dark">Doações</h1>
         <p className="mt-1 text-neutral-600">Acompanhe o que você doou e o que suas campanhas receberam.</p>
       </header>
+
+      <ImpactSummary />
 
       {/* abas */}
       <div role="tablist" aria-label="Tipo de doação" className="flex justify-center gap-10 border-2 border-neutral-300 rounded-2xl w-min mx-auto overflow-hidden">

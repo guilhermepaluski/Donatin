@@ -19,6 +19,15 @@ function renderPage(routes: ApiRoutes, url = '/my-donations') {
 describe('MyCampaignsAndDonationsPage', () => {
   beforeEach(() => { apiMock.mockReset() })
 
+  it('mostra o painel "Seu impacto" acima das abas (RF27)', async () => {
+    renderPage({
+      'GET /donations/mine': [],
+      'GET /impact/mine': { itemsDonated: 7, completedDonations: 2, campaignsHelped: 2, byCategory: [], itemsReceived: 0 },
+    })
+
+    expect(await screen.findByRole('region', { name: 'Seu impacto' })).toHaveTextContent('7itens doados')
+  })
+
   describe('aba "Realizadas" (o que eu doei)', () => {
     it('lista as minhas doações', async () => {
       renderPage({ 'GET /donations/mine': [makeDonation({ id: 'd1', campaignTitle: 'Ração' }), makeDonation({ id: 'd2', campaignTitle: 'Livros' })] })

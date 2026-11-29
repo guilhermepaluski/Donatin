@@ -34,6 +34,16 @@ describe('HomePage', () => {
     expect(screen.getByText(/Olá, Maria!/)).toBeInTheDocument()
   })
 
+  it('mostra o impacto da plataforma (RF27)', async () => {
+    routeApi(apiMock, {
+      'GET /campaigns/closest-to-goal?limit=3': [],
+      'GET /impact': { itemsDonated: 30, completedDonations: 9, institutions: 2, activeCampaigns: 5 },
+    })
+    renderPage()
+
+    expect(await screen.findByRole('region', { name: 'Impacto do Donatin' })).toHaveTextContent('30itens doados')
+  })
+
   it('mostra as campanhas em destaque (mais perto da meta)', async () => {
     renderPage()
 

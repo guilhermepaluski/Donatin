@@ -215,6 +215,16 @@ sequenceDiagram
 
 ---
 
+## Impacto (RF27)
+
+- **A regra:** só contam as doações **concluídas** (confirmadas pelo receptor), como na métrica "impacto estimado" do RFC. Nada é guardado no banco: o [`ImpactController.cs`](../blob/main/api/Donatin.Api/Controllers/ImpactController.cs) calcula os números na hora, com LINQ, sem migration.
+- **`GET /impact/mine`** (logado) → pega as doações do usuário (`GetDonationByUserIdAsync`), fica só com as concluídas e devolve: itens doados (soma das quantidades), doações concluídas, campanhas diferentes ajudadas e itens por categoria. Os **itens recebidos** são a soma do `CurrentAmount` das campanhas do usuário (esse valor só sobe quando o dono confirma o recebimento).
+- **`GET /impact`** (público) → soma todas as doações concluídas (`GetDonationByStatusAsync`) e conta as instituições e as campanhas ativas. São as métricas da seção de sucesso do RFC.
+- **Por que sem DTO:** a resposta é só leitura e não espelha nenhuma entidade, então o controller devolve um objeto anônimo (`Ok(new { ... })`), como já faz com as mensagens de erro.
+- **No front:** `ImpactSummary` no topo da página Doações e `PlatformImpact` na Home. Se a chamada falhar, eles simplesmente não aparecem, para não quebrar a página.
+
+---
+
 ## Notificações (RN15)
 
 Todo controller que muda o estado de uma doação chama um `Notify(destinatário, remetente, ...)`. Se o destinatário é a própria pessoa que fez a ação, nada é enviado. No front, o [`NotificationBell.tsx`](../blob/main/web/src/components/NotificationBell.tsx) busca `GET /notifications/unread-count` para o número no sininho, lista `GET /notifications/mine` e marca como lida com `POST /notifications/{id}/read` (ou `read-all`).
@@ -259,6 +269,8 @@ Todo controller que muda o estado de uma doação chama um `Notify(destinatário
 | POST | `/api/schedules` | ✔ doador | Propõe (nova) data |
 | POST | `/api/schedules/{id}/refuse` | ✔ dono | Recusa a data |
 | POST | `/api/uploads/image` | ✔ | Envia uma imagem (JPG/PNG/WEBP, até 5 MB) e devolve a URL |
+| GET | `/api/impact/mine` | ✔ | Meu impacto: o que doei e o que minhas campanhas receberam |
+| GET | `/api/impact` | — | Impacto da plataforma (Home) |
 | GET | `/api/notifications/mine` | ✔ | Minhas notificações |
 | GET | `/api/notifications/unread-count` | ✔ | Quantidade não lida |
 | POST | `/api/notifications/{id}/read` | ✔ | Marca uma como lida |
