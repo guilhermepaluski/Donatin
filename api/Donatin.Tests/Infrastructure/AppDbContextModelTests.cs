@@ -38,7 +38,17 @@ public class AppDbContextModelTests
     Assert.True(HasUniqueIndexOn<Schedule>(nameof(Schedule.DonationId)));
   }
 
+  [Fact]
+  public void Schedule_UmAgendamentoPorPedidoDeAnuncio()
+  {
+    Assert.True(HasUniqueIndexOn<Schedule>(nameof(Schedule.ItemRequestId)));
+  }
+
   [Theory]
+  [InlineData(typeof(Advertisement), nameof(Advertisement.Category))]
+  [InlineData(typeof(Advertisement), nameof(Advertisement.DeliveryOption))]
+  [InlineData(typeof(ItemRequest), nameof(ItemRequest.Status))]
+  [InlineData(typeof(ItemRequest), nameof(ItemRequest.DeliveryMethod))]
   [InlineData(typeof(Campaign), nameof(Campaign.Category))]
   [InlineData(typeof(Campaign), nameof(Campaign.ReceiveOption))]
   [InlineData(typeof(Donation), nameof(Donation.Status))]

@@ -13,6 +13,7 @@ public class Schedule
   // FK Donation (RN05)
   public Guid DonationId { get; private set; }
   public Donation? Donation { get; private set; }
+  public Guid? ItemRequestId { get; private set; }
 
   private Schedule() { }
 
@@ -27,6 +28,8 @@ public class Schedule
     Status = ScheduleStatus.Confirmado;
     CreatedAt = DateTime.UtcNow;
   }
+
+  public static Schedule ForItemRequest(Guid itemRequestId, DateTime scheduleDate) => throw new NotImplementedException();
 
   public void Reschedule(DateTime newDate)
   {

@@ -46,6 +46,34 @@ public static class TestData
     return schedule;
   }
 
+  // anúncio com retirada em Joinville (o endereço só é guardado quando há retirada)
+  public static Advertisement Advertisement(
+    Guid? ownerId = null,
+    AdvertisementDeliveryOption option = AdvertisementDeliveryOption.Retirada,
+    decimal quantity = 10)
+  {
+    return new Advertisement(
+      "Cadeira de rodas", "Usada, em bom estado", CampaignCategory.Lazer, "cadeira de rodas", quantity, option,
+      ownerId ?? Guid.NewGuid(), null,
+      "89201000", "Rua XV", "Centro", "100", null, "Joinville", "SC");
+  }
+
+  // pedido já "ligado" ao anúncio e ao agendamento, como o EF devolveria com Include
+  public static ItemRequest ItemRequest(
+    Advertisement advertisement,
+    Guid? requesterId = null,
+    decimal quantity = 2,
+    ItemRequestMethod method = ItemRequestMethod.Retirada)
+  {
+    var request = new ItemRequest(quantity, "obs", method,
+      "89201000", "Rua A", "Bairro", "10", null,
+      requesterId ?? Guid.NewGuid(), advertisement.Id);
+
+    SetPrivate(request, "Advertisement", advertisement);
+    SetPrivate(request, "Schedule", global::Donatin.Domain.Entities.Schedule.ForItemRequest(request.Id, Future));
+    return request;
+  }
+
   public static User User(string? cnpj = null) =>
     new("Maria", cnpj, null, "47999999999", "89201000", "Rua A", "Centro", "10", null,
         "Joinville", "SC", null, null, "maria@email.com", "hash");

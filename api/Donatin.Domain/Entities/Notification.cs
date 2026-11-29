@@ -15,6 +15,7 @@ public class Notification
   public User? User { get; private set; }
   public Guid DonationId { get; private set; }
   public Donation? Donation { get; private set; }
+  public Guid? ItemRequestId { get; private set; }
 
   private Notification() { }
 
@@ -31,6 +32,8 @@ public class Notification
     UserId = userId;
     DonationId = donationId;
   }
+
+  public static Notification ForItemRequest(NotificationType type, string content, Guid userId, Guid itemRequestId) => throw new NotImplementedException();
 
   public void MarkAsRead()
   {

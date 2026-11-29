@@ -14,6 +14,8 @@ public class AppDbContext : DbContext
     public DbSet<Donation> Donations => Set<Donation>();
     public DbSet<Schedule> Schedules => Set<Schedule>();
     public DbSet<Notification> Notifications => Set<Notification>();
+    public DbSet<Advertisement> Advertisements => Set<Advertisement>();
+    public DbSet<ItemRequest> ItemRequests => Set<ItemRequest>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
