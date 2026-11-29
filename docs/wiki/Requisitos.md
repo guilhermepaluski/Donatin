@@ -36,7 +36,7 @@ Requisitos do [RFC](../blob/main/docs/RFC-Donatin-Guilherme_Mafra_Paluski.md) e 
 | RF24 | Histórico de doações | ✅ | `GET /donations/mine` |
 | RF25 | Instituição acompanha solicitações recebidas | ✅ | `GET /donations/campaign/{id}` |
 | RF26 | Status das doações | ✅ | Pendente · Concluída · Cancelada (badge no card) |
-| RF27 | Impacto estimado das doações | ⏳ | — |
+| RF27 | Impacto estimado das doações | ✅ | painel "Seu impacto" na página Doações (`GET /impact/mine`) e números da plataforma na Home (`GET /impact`); só contam doações concluídas, como na métrica do RFC |
 
 ## Regras de Negócio
 
@@ -85,7 +85,6 @@ Regras adicionais que surgiram na implementação:
 |---|---|
 | RF03 — Recuperar senha | Precisa de um serviço de e-mail (SendGrid, Azure Communication Services) |
 | RF22 / RN06 — Lembretes e expiração automática | Precisa de uma rotina em segundo plano na API |
-| RF27 — Impacto estimado | Priorizados os fluxos principais |
 | RN12 — Denúncias | Precisa de um papel de administrador para moderar |
 | Mapa embutido das instituições | Hoje o "Ver no mapa" abre o Google Maps. Um mapa com pinos (Leaflet + OpenStreetMap) precisaria guardar latitude/longitude e converter o endereço em coordenadas no cadastro |
 | Exclusão de conta (LGPD) | Anonimizar os dados pessoais mantendo o histórico |
