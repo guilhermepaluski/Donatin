@@ -32,6 +32,12 @@ public class UserRepository : IUserRepository
       .FirstOrDefaultAsync(u => u.CpfCnpj == cpfCnpj, cancellationToken);
   }
 
+  // RF13: lista de instituições (quem tem CNPJ), filtrando por nome, cidade ou bairro
+  public Task<IEnumerable<User>> GetInstitutionsAsync(string? keyword, CancellationToken cancellationToken = default)
+  {
+    throw new NotImplementedException();
+  }
+
   // Método que adiciona o novo usuário na tabela e salva no banco de dados de forma assíncrona
   public async Task AddAsync(User user, CancellationToken cancellationToken = default)
   {

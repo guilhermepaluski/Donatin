@@ -178,6 +178,13 @@ describe('ProfilePage', () => {
       expect(screen.queryByRole('button', { name: /editar perfil/i })).toBeNull()
     })
 
+    it('instituição: o endereço tem o link "Ver no mapa" (RF13)', async () => {
+      renderAt('/users/owner-1', { 'GET /users/owner-1/public': makePublicProfile(), 'GET /campaigns/user/owner-1': [] })
+
+      expect(await screen.findByRole('link', { name: /ver no mapa/i }))
+        .toHaveAttribute('href', 'https://www.google.com/maps/search/?api=1&query=Rua%20XV%2C%20100%20-%20Centro%20-%20Joinville%2FSC')
+    })
+
     it('pessoa física sem descrição mostra "Sem descrição."', async () => {
       renderAt('/users/p1', {
         'GET /users/p1/public': makePublicProfile({ id: 'p1', name: 'João', isInstitution: false, cpfCnpj: null, phone: null, address: null, aboutMe: null }),
