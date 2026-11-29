@@ -57,11 +57,11 @@ A solução `api/Donatin.sln` tem 4 projetos:
 ```mermaid
 flowchart LR
     subgraph Api["Donatin.Api"]
-        C["Controllers<br/>Auth · Users · Campaigns<br/>Donations · Schedules · Notifications · Uploads"]
+        C["Controllers<br/>Auth · Users · Campaigns · Donations<br/>Advertisements · ItemRequests<br/>Schedules · Notifications · Uploads"]
         DTO["DTOs<br/>(entrada/saída JSON)"]
     end
     subgraph Domain["Donatin.Domain"]
-        E["Entidades<br/>User · Campaign · Donation<br/>Schedule · Notification"]
+        E["Entidades<br/>User · Campaign · Donation<br/>Advertisement · ItemRequest<br/>Schedule · Notification"]
         I["Interfaces<br/>IxxxRepository · ITokenService<br/>IPasswordHasher · IImageStorage"]
     end
     subgraph Infra["Donatin.Infrastructure"]
@@ -128,6 +128,11 @@ erDiagram
     DONATIONS ||--o| SCHEDULES : "tem (RN05: no máx. 1)"
     USERS ||--o{ NOTIFICATIONS : recebe
     DONATIONS ||--o{ NOTIFICATIONS : "é assunto de"
+    USERS ||--o{ ADVERTISEMENTS : anuncia
+    USERS ||--o{ ITEM_REQUESTS : pede
+    ADVERTISEMENTS ||--o{ ITEM_REQUESTS : recebe
+    ITEM_REQUESTS ||--o| SCHEDULES : "tem (no máx. 1)"
+    ITEM_REQUESTS ||--o{ NOTIFICATIONS : "é assunto de"
 
     USERS {
         uuid Id PK
@@ -164,9 +169,32 @@ erDiagram
         bool IsAnonymous
         string Donor_endereco "só se for Coleta"
     }
+    ADVERTISEMENTS {
+        uuid Id PK
+        uuid UserId FK
+        string Title
+        string Description
+        string Category "enum como texto"
+        string Item
+        decimal Quantity "quantidade oferecida"
+        decimal DeliveredAmount "já entregue"
+        string ReceiveOption "Coleta | Entrega | ColetaOuEntrega"
+        bool IsActive "false = encerrado (soft delete)"
+        string Pickup_endereco "só se tiver Coleta"
+    }
+    ITEM_REQUESTS {
+        uuid Id PK
+        uuid UserId FK "quem pediu"
+        uuid AdvertisementId FK
+        decimal Quantity
+        string DonationMethod "Coleta | Entrega"
+        string Status "Pendente | Concluida | Cancelada"
+        string Requester_endereco "só se for Entrega"
+    }
     SCHEDULES {
         uuid Id PK
-        uuid DonationId FK "único"
+        uuid DonationId FK "único; ou"
+        uuid ItemRequestId FK "único"
         datetime ScheduleDate "UTC"
         string Status "Confirmado | Recusado"
         string CancellationReason
@@ -174,7 +202,8 @@ erDiagram
     NOTIFICATIONS {
         uuid Id PK
         uuid UserId FK
-        uuid DonationId FK
+        uuid DonationId FK "ou"
+        uuid ItemRequestId FK
         string Type
         string Content
         bool Read
@@ -184,6 +213,6 @@ erDiagram
 Regras de banco configuradas no [`AppDbContext`](../blob/main/api/Donatin.Infrastructure/Data/AppDbContext.cs):
 
 - E-mail e CPF/CNPJ **únicos** (RN10).
-- Um agendamento por doação: índice **único** em `Schedules.DonationId` (RN05).
+- Um agendamento por doação: índice **único** em `Schedules.DonationId` (RN05). O mesmo vale para os pedidos de itens: índice único em `Schedules.ItemRequestId`.
 - Enums gravados como **texto** (`HasConversion<string>()`), legíveis direto no banco.
 - `DeleteBehavior.Restrict` entre usuários, campanhas e doações: nada é apagado em cascata, para preservar o histórico. Notificações, sim, são apagadas junto com o usuário (`Cascade`).

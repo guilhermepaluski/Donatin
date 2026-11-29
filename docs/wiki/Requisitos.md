@@ -4,7 +4,7 @@ Requisitos do [RFC](../blob/main/docs/RFC-Donatin-Guilherme_Mafra_Paluski.md) e 
 
 **Legenda:** ✅ implementado · 🟡 parcial · ⏳ trabalho futuro · ➖ fora do escopo atual (decisão consciente)
 
-> No RFC a "doação" era um anúncio criado pelo doador. Na implementação, **doação é uma contribuição para uma campanha** (ver [Decisões Técnicas](Decisoes-Tecnicas)). Os RFs abaixo foram lidos com essa interpretação.
+> O RFC mistura dois modelos, e os dois foram implementados (ver [Decisões Técnicas](Decisoes-Tecnicas)): a **campanha**, em que quem precisa pede e o doador contribui (`Campaign` + `Donation`), e o **anúncio**, em que quem tem um item oferece e quem precisa pede (`Advertisement` + `ItemRequest`). Os RFs de "doação" abaixo valem para os dois.
 
 ## Requisitos Funcionais
 
@@ -14,27 +14,27 @@ Requisitos do [RFC](../blob/main/docs/RFC-Donatin-Guilherme_Mafra_Paluski.md) e 
 | RF02 | Login com e-mail e senha | ✅ | `POST /auth/login` · `LoginPage` |
 | RF03 | Recuperar senha | ⏳ | depende de serviço de envio de e-mail |
 | RF04 | Editar perfil | ✅ | `PUT /users/me` · `ProfilePage` |
-| RF05 | Cadastrar doação | ✅ | `POST /donations` · `DonatePage` |
-| RF06 | Informar descrição, categoria, quantidade e imagens | ✅ | imagem da capa enviada por upload (`POST /uploads/image`) na `CreateCampaignPage` |
-| RF07 | Visualizar campanhas disponíveis | ✅ | `GET /campaigns` · `CampaignsPage`, `HomePage` |
-| RF08 | Pesquisar por categoria ou palavra-chave | ✅ | `GET /campaigns?category=&keyword=` |
-| RF09 | Editar ou remover a própria doação | ✅ | enquanto pendente: editar com `PUT /donations/{id}` · `EditDonationPage`; cancelar com `POST /donations/{id}/cancel` |
+| RF05 | Cadastrar doação | ✅ | doar para campanha: `POST /donations` · `DonatePage`; anunciar um item: `POST /advertisements` · `CreateAdvertisementPage` |
+| RF06 | Informar descrição, categoria, quantidade e imagens | ✅ | no anúncio e na campanha; imagem da capa enviada por upload (`POST /uploads/image`, componente `ImagePicker`) |
+| RF07 | Visualizar campanhas disponíveis | ✅ | `GET /campaigns` · `CampaignsPage`, `HomePage`; itens doados: `GET /advertisements` · `AdvertisementsPage` |
+| RF08 | Pesquisar por categoria ou palavra-chave | ✅ | `GET /campaigns?category=&keyword=` e `GET /advertisements?category=&keyword=` |
+| RF09 | Editar ou remover a própria doação | ✅ | doação pendente: editar com `PUT /donations/{id}` · `EditDonationPage`, cancelar com `POST /donations/{id}/cancel`; anúncio: editar com `PUT /advertisements/{id}` · `EditAdvertisementPage`, encerrar com `DELETE /advertisements/{id}` |
 | RF10 | Solicitar doação por meio de campanhas | ✅ | `POST /campaigns` · `CreateCampaignPage` |
 | RF11 | Instituições publicam necessidades | ✅ | campanhas (qualquer usuário pode publicar) |
 | RF12 | Cadastro de instituições | ✅ | cadastro com CNPJ (`User.IsInstitution`) |
 | RF13 | Visualizar informações de instituições | ✅ | lista com busca e localização: `GET /institutions?keyword=` · `InstitutionsPage` ("Ver no mapa" abre o Google Maps); detalhe no perfil público `GET /users/{id}/public` |
 | RF14 | Consultar necessidades de cada instituição | ✅ | campanhas do usuário no perfil público (`GET /campaigns/user/{id}`) |
 | RF15 | Instituição atualiza dados e necessidades | ✅ | dados: perfil. Campanha: `PUT`/`DELETE /campaigns/{id}` · `EditCampaignPage` e botões Editar/Encerrar na `CampaignDetailsPage` |
-| RF16 | Agendar entrega | ✅ | data escolhida na doação; `POST /schedules` para nova data |
+| RF16 | Agendar entrega | ✅ | data escolhida na doação ou no pedido do item; `POST /schedules` para nova data |
 | RF17 | Definir data e horário | ✅ | `Schedule.ScheduleDate` (só datas futuras) |
 | RF18 | Visualizar agendamentos | ✅ | `GET /schedules/mine` · `MyCampaignsAndDonationsPage` |
 | RF19 | Cancelar agendamento | ✅ | receptor recusa a data (`POST /schedules/{id}/refuse`); cancelar a doação recusa o agendamento |
-| RF20 | Receptor confirma o recebimento | ✅ | `POST /donations/{id}/confirm` |
+| RF20 | Receptor confirma o recebimento | ✅ | campanha: o dono confirma (`POST /donations/{id}/confirm`); anúncio: quem pediu confirma (`POST /item-requests/{id}/confirm`) |
 | RF21 | Notificações sobre agendamentos | ✅ | sininho (`NotificationBell`) · `/notifications` |
 | RF22 | Lembretes relacionados às doações | ⏳ | tipo `Lembrete` existe, envio automático é futuro |
 | RF23 | Contato por link de telefone | ✅ | links `tel:` no perfil e no card da doação |
-| RF24 | Histórico de doações | ✅ | `GET /donations/mine` |
-| RF25 | Instituição acompanha solicitações recebidas | ✅ | `GET /donations/campaign/{id}` |
+| RF24 | Histórico de doações | ✅ | `GET /donations/mine`; pedidos de itens: `GET /item-requests/mine` · `MyAdvertisementsPage` |
+| RF25 | Instituição acompanha solicitações recebidas | ✅ | `GET /donations/campaign/{id}`; pedidos dos meus anúncios: `GET /item-requests/advertisement/{id}` |
 | RF26 | Status das doações | ✅ | Pendente · Concluída · Cancelada (badge no card) |
 | RF27 | Impacto estimado das doações | ✅ | painel "Seu impacto" na página Doações (`GET /impact/mine`) e números da plataforma na Home (`GET /impact`); só contam doações concluídas, como na métrica do RFC |
 
@@ -44,7 +44,7 @@ Requisitos do [RFC](../blob/main/docs/RFC-Donatin-Guilherme_Mafra_Paluski.md) e 
 |---|---|---|---|
 | RN01 | Só usuários autenticados cadastram/alteram doações | ✅ | `[Authorize]` no `DonationsController` |
 | RN02 | Só instituições publicam campanhas | ➖ | decisão: qualquer usuário pode criar campanha |
-| RN03 | Informações mínimas obrigatórias | ✅ | validações nos DTOs e no construtor de `Campaign` |
+| RN03 | Informações mínimas obrigatórias | ✅ | validações nos DTOs e nos construtores de `Campaign` e `Advertisement` |
 | RN04 | Sem agendamentos no passado | ✅ | `Schedule` (`OnlyFutureSchedules`) |
 | RN05 | Um agendamento ativo por doação | ✅ | índice único em `Schedules.DonationId`; nova data **reagenda** o mesmo registro |
 | RN06 | Expiração após 7 dias sem confirmação | ⏳ | status `Expirada` já existe no modelo |
@@ -54,8 +54,8 @@ Requisitos do [RFC](../blob/main/docs/RFC-Donatin-Guilherme_Mafra_Paluski.md) e 
 | RN10 | E-mail não pode repetir | ✅ | `AuthController.Register` (409) + índice único |
 | RN11 | Campanha com descrição clara | ✅ | descrição obrigatória |
 | RN12 | Denunciar campanhas | ⏳ | exige moderação (papel de administrador) |
-| RN13 | Só o dono edita/remove a própria campanha | ✅ | `CampaignsController` (403) |
-| RN14 | Pesquisa mostra só campanhas ativas | ✅ | `CampaignRepository.SearchActiveAsync` |
+| RN13 | Só o dono edita/remove a própria campanha | ✅ | `CampaignsController` e `AdvertisementsController` (403) |
+| RN14 | Pesquisa mostra só campanhas ativas | ✅ | `CampaignRepository.SearchActiveAsync`; anúncios ativos e com item disponível: `AdvertisementRepository.SearchAvailableAsync` |
 | RN15 | Notificar mudanças em agendamentos e doações | ✅ | `Notify(...)` nos controllers |
 
 Regras adicionais que surgiram na implementação:
@@ -64,6 +64,7 @@ Regras adicionais que surgiram na implementação:
 - Campanha **encerrada, expirada ou com a meta atingida** não aceita novas doações (o front mostra o motivo; o back devolve 400).
 - Doação **anônima** só é permitida na modalidade **Entrega** (na coleta o receptor precisa saber quem buscar).
 - O recebimento pode ser confirmado mesmo se a campanha já encerrou/expirou: a doação foi feita dentro do prazo.
+- **Anúncio:** ninguém pede o **próprio item**; anúncio encerrado ou **esgotado** não recebe pedidos; não dá para pedir **mais do que o disponível**; pedido **nunca é anônimo** (o dono precisa saber para quem vai o item). Quando todos os itens são entregues, o anúncio fica esgotado e some da busca.
 
 ## Requisitos Não Funcionais
 

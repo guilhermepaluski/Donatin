@@ -7,10 +7,15 @@ Cada decisão com o contexto, o que foi escolhido e o custo (trade-off).
 - **Decisão:** o projeto foi reposicionado para a linha **Web Apps**: React no front e .NET na API.
 - **Trade-off:** perde-se a experiência nativa (RNF16), mas a entrega fica mais segura dentro do prazo e o site funciona em qualquer dispositivo com navegador (layout responsivo). A API é a mesma para um app futuro.
 
-## 2. Doação é uma contribuição a uma campanha
-- **Contexto:** no RFC, o doador criava um "anúncio" do item.
-- **Decisão:** quem precisa cria a **campanha** e o doador **contribui** para ela.
-- **Trade-off:** o foco fica em quem precisa (alinhado ao problema do RFC), e a meta/progresso da campanha passa a fazer sentido. O "anúncio avulso" do doador não existe.
+## 2. Dois caminhos: campanha (quem precisa pede) e anúncio (quem tem oferece)
+- **Contexto:** o RFC mistura dois modelos: o doador cria uma "postagem com o item que está doando" e quem precisa cria campanhas.
+- **Decisão:** existem os dois, cada um com as **suas entidades**: `Campaign` + `Donation` (quem precisa cria a campanha e o doador contribui) e `Advertisement` + `ItemRequest` (quem tem um item anuncia e quem precisa pede).
+- **Trade-off:** mais código do que "misturar" tudo numa entidade só com um tipo, mas cada fluxo fica claro e fácil de explicar. Para não duplicar, o anúncio **reaproveita** o que significa a mesma coisa: os enums `ReceiveOption`, `DonationMethod` e `DonationStatus`, os tipos de notificação, o `ResolveMethod` e as tabelas `Schedules` e `Notifications` (ver a decisão 2.1).
+
+## 2.1 Agendamento e notificação compartilhados entre doação e pedido
+- **Decisão:** `Schedule` e `Notification` têm `DonationId` **ou** `ItemRequestId` (os dois opcionais). Quem cria escolhe pela fábrica: `new Schedule(donationId, data)` ou `Schedule.ForItemRequest(pedidoId, data)`.
+- **Por quê:** as regras de agendamento (RN04, RN05, RN08) ficam escritas uma vez só, em `Schedule`, e recusar/reagendar usa os mesmos endpoints (`POST /schedules` e `POST /schedules/{id}/refuse`). No front, o mesmo `ScheduleCard` aparece no card da doação e no do pedido.
+- **Trade-off:** o `SchedulesController` precisa olhar se o agendamento é de uma doação ou de um pedido antes de conferir quem pode agir.
 
 ## 3. Qualquer usuário pode criar campanha (RN02 não implementada)
 - **Decisão:** não há tipos de usuário com permissões diferentes. Instituição é só um usuário com CNPJ (`User.IsInstitution`).
