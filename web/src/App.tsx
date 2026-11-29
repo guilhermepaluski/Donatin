@@ -6,6 +6,7 @@ import LoginPage from './pages/LoginPage'
 import HomePage from './pages/HomePage'
 import CampaignsPage from './pages/CampaignsPage'
 import CampaignDetailsPage from './pages/CampaignDetailsPage'
+import InstitutionsPage from './pages/InstitutionsPage'
 import CreateCampaignPage, { EditCampaignPage } from './pages/CreateCampaignPage'
 import DonatePage, { EditDonationPage } from './pages/DonatePage'
 import MyCampaignsAndDonationsPage from './pages/MyCampaignsAndDonationsPage'
@@ -29,6 +30,7 @@ export default function App() {
             <Route path="/" element={<HomePage />} />
             <Route path="/campaigns" element={<CampaignsPage />} />
             <Route path="/campaigns/:id" element={<CampaignDetailsPage />} />
+            <Route path="/institutions" element={<InstitutionsPage />} />
             <Route path="/users/:id" element={<ProfilePage />} />
             <Route path="/how-it-works" element={<HowItWorksPage />} />
             <Route path="/privacy" element={<PrivacyPage />} />

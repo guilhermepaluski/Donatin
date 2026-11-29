@@ -20,8 +20,20 @@ public class InstitutionsController : ControllerBase
 
   [HttpGet] // GET lista de instituições (RF13), pública como a lista de campanhas
   [AllowAnonymous]
-  public Task<IActionResult> GetAllAsync([FromQuery] string? keyword, CancellationToken cancellationToken = default)
+  public async Task<IActionResult> GetAllAsync([FromQuery] string? keyword, CancellationToken cancellationToken = default)
   {
-    throw new NotImplementedException();
+    var search = string.IsNullOrWhiteSpace(keyword) ? null : keyword.Trim();
+    var institutions = await _userRepository.GetInstitutionsAsync(search, cancellationToken);
+
+    var activeCampaigns = (await _campaignRepository.SearchActiveAsync(null, null))
+      .GroupBy(c => c.UserId)
+      .ToDictionary(g => g.Key, g => g.Count());
+
+    var result = institutions
+      .Select(u => InstitutionDTO.FromEntity(u, activeCampaigns.GetValueOrDefault(u.Id)))
+      .OrderByDescending(i => i.ActiveCampaigns) // primeiro quem está precisando agora
+      .ThenBy(i => i.Profile.Name);
+
+    return Ok(result);
   }
 }

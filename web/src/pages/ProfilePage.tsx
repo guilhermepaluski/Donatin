@@ -3,10 +3,11 @@ import { useForm, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { Link, useParams } from 'react-router-dom'
-import { Building2, CalendarDays, Camera, FileText, Hash, Mail, MapPin, Pencil, Phone, User, type LucideIcon } from 'lucide-react'
+import { Building2, CalendarDays, Camera, FileText, Hash, Mail, Map, MapPin, Pencil, Phone, User, type LucideIcon } from 'lucide-react'
 import { useAuth } from '../auth/AuthContext'
 import { api, ApiError } from '../lib/api'
 import { useFetch } from '../lib/useFetch'
+import { mapsUrl } from '../lib/maps'
 import { digits, maskCep, maskCnpj, maskPhone, maskUf } from '../lib/masks'
 import { Avatar } from '../components/Avatar'
 import { Button } from '../components/PillButton'
@@ -75,11 +76,17 @@ export default function ProfilePage() {
       }
     : publicProfile.data!
 
-  const info: { icon: LucideIcon; label: string; value: ReactNode }[] = [
+  const info: { icon: LucideIcon; label: string; value: ReactNode; action?: ReactNode }[] = [
     ...(user && isMe ? [{ icon: Mail, label: 'E-mail', value: user.email }] : []),
     ...(p.phone ? [{ icon: Phone, label: 'Telefone', value: <a href={`tel:${digits(p.phone)}`} className="hover:underline">{p.phone}</a> }] : []),
     ...(p.cpfCnpj ? [{ icon: FileText, label: 'CNPJ', value: maskCnpj(p.cpfCnpj) }] : []),
-    ...(p.address ? [{ icon: Building2, label: 'Endereço', value: p.address }] : []),
+    ...(p.address ? [{ icon: Building2, label: 'Endereço', value: p.address,
+        action: (
+          <a href={mapsUrl(p.address)} target="_blank" rel="noreferrer" className="flex gap-1 font-bold text-primary hover:underline">
+            <Map size={20}/> Ver no mapa
+          </a>
+        ),
+      }] : []),
     ...(user && isMe ? [{ icon: CalendarDays, label: 'Membro desde', value: new Date(user.createdAt).toLocaleDateString('pt-BR') }] : []),
   ]
 
@@ -146,11 +153,16 @@ export default function ProfilePage() {
             <section aria-labelledby="dados" className="rounded-3xl border border-neutral-200 bg-white p-6">
               <h2 id="dados" className="text-lg font-bold text-dark">{isMe ? 'Meus dados' : 'Contato'}</h2>
               <dl className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                {info.map(({ icon: Icon, label, value }) => (
+                {info.map(({ icon: Icon, label, value, action }) => (
                   <div key={label} className="flex items-start gap-3 rounded-2xl bg-neutral-100 p-4">
                     <Icon size={20} aria-hidden className="mt-0.5 shrink-0 text-primary" />
-                    <div className="min-w-0">
-                      <dt className="text-xs font-medium uppercase tracking-wide text-neutral-500">{label}</dt>
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center justify-between gap-2">
+                        <dt className="text-xs font-medium uppercase tracking-wide text-neutral-500">
+                          {label}
+                        </dt>
+                        {action}
+                      </div>
                       <dd className="wrap-break-word font-bold text-dark">{value}</dd>
                     </div>
                   </div>

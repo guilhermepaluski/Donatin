@@ -33,9 +33,20 @@ public class UserRepository : IUserRepository
   }
 
   // RF13: lista de instituições (quem tem CNPJ), filtrando por nome, cidade ou bairro
-  public Task<IEnumerable<User>> GetInstitutionsAsync(string? keyword, CancellationToken cancellationToken = default)
+  public async Task<IEnumerable<User>> GetInstitutionsAsync(string? keyword, CancellationToken cancellationToken = default)
   {
-    throw new NotImplementedException();
+    // IsInstitution é calculada (não é coluna), então o filtro usa o CNPJ direto
+    var query = _context.Users.Where(u => u.CpfCnpj != null && u.CpfCnpj != "");
+
+    if (!string.IsNullOrEmpty(keyword))
+    {
+      var lowerKeyword = keyword.ToLower();
+      query = query.Where(u => u.Name.ToLower().Contains(lowerKeyword) ||
+                               u.City.ToLower().Contains(lowerKeyword) ||
+                               (u.Neighborhood != null && u.Neighborhood.ToLower().Contains(lowerKeyword)));
+    }
+
+    return await query.ToListAsync(cancellationToken);
   }
 
   // Método que adiciona o novo usuário na tabela e salva no banco de dados de forma assíncrona
