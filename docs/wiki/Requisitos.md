@@ -22,7 +22,7 @@ Requisitos do [RFC](../blob/main/docs/RFC-Donatin-Guilherme_Mafra_Paluski.md) e 
 | RF10 | Solicitar doação por meio de campanhas | ✅ | `POST /campaigns` · `CreateCampaignPage` |
 | RF11 | Instituições publicam necessidades | ✅ | campanhas (qualquer usuário pode publicar) |
 | RF12 | Cadastro de instituições | ✅ | cadastro com CNPJ (`User.IsInstitution`) |
-| RF13 | Visualizar informações de instituições | 🟡 | perfil público `GET /users/{id}/public`; lista de instituições é futuro |
+| RF13 | Visualizar informações de instituições | ✅ | lista com busca e localização: `GET /institutions?keyword=` · `InstitutionsPage` ("Ver no mapa" abre o Google Maps); detalhe no perfil público `GET /users/{id}/public` |
 | RF14 | Consultar necessidades de cada instituição | ✅ | campanhas do usuário no perfil público (`GET /campaigns/user/{id}`) |
 | RF15 | Instituição atualiza dados e necessidades | ✅ | dados: perfil. Campanha: `PUT`/`DELETE /campaigns/{id}` · `EditCampaignPage` e botões Editar/Encerrar na `CampaignDetailsPage` |
 | RF16 | Agendar entrega | ✅ | data escolhida na doação; `POST /schedules` para nova data |
@@ -87,5 +87,5 @@ Regras adicionais que surgiram na implementação:
 | RF22 / RN06 — Lembretes e expiração automática | Precisa de uma rotina em segundo plano na API |
 | RF27 — Impacto estimado | Priorizados os fluxos principais |
 | RN12 — Denúncias | Precisa de um papel de administrador para moderar |
-| RF13 — Lista de instituições | Hoje as instituições são vistas pelo perfil público |
+| Mapa embutido das instituições | Hoje o "Ver no mapa" abre o Google Maps. Um mapa com pinos (Leaflet + OpenStreetMap) precisaria guardar latitude/longitude e converter o endereço em coordenadas no cadastro |
 | Exclusão de conta (LGPD) | Anonimizar os dados pessoais mantendo o histórico |

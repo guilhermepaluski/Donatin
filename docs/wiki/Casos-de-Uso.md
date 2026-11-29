@@ -31,9 +31,10 @@ flowchart LR
         UC10(["UC10 Confirmar recebimento"])
         UC11(["UC11 Editar ou cancelar doação"])
         UC12(["UC12 Acompanhar doações e notificações"])
+        UC13(["UC13 Encontrar instituições"])
     end
 
-    V --- UC01 & UC02 & UC03 & UC04
+    V --- UC01 & UC02 & UC03 & UC04 & UC13
     D --- UC05 & UC07 & UC09 & UC11 & UC12
     R --- UC05 & UC06 & UC08 & UC10 & UC11 & UC12
 ```
@@ -56,7 +57,7 @@ flowchart LR
 
 ### UC04 — Ver perfil público (RF13, RF14, RF23)
 - **Ator:** Visitante, Doador
-- **Fluxo principal:** clica no dono de uma campanha → vê nome, cidade, "sobre mim", campanhas e o botão de ligar (`tel:`).
+- **Fluxo principal:** clica no dono de uma campanha → vê nome, cidade, "sobre mim", campanhas e o botão de ligar (`tel:`). Se for instituição, vê também o endereço com o link "Ver no mapa".
 
 ### UC05 — Editar perfil (RF04)
 - **Ator:** Doador, Receptor
@@ -97,3 +98,8 @@ flowchart LR
 ### UC12 — Acompanhar doações e notificações (RF18, RF21, RF24, RF25, RF26)
 - **Ator:** Doador, Receptor
 - **Fluxo principal:** na página Doações vê as doações que fez e as recebidas nas suas campanhas, com status e agendamento. O sininho mostra quantas notificações não lidas existem; abrir uma marca como lida.
+
+### UC13 — Encontrar instituições (RF13)
+- **Ator:** Visitante, Doador
+- **Fluxo principal:** abre "Instituições" no menu → vê as instituições cadastradas (quem tem CNPJ), primeiro as que têm campanhas ativas → pode buscar por nome, cidade ou bairro → em cada card vê cidade, endereço, telefone e quantas campanhas ativas ela tem → "Ver no mapa" abre o Google Maps com o endereço; o nome leva ao perfil público (UC04).
+- **Alternativos:** nenhuma instituição encontrada → mensagem para tentar outra busca. Instituição sem endereço completo → o card não mostra o endereço nem o "Ver no mapa".
