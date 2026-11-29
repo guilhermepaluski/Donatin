@@ -4,6 +4,7 @@ import { useAuth } from '../auth/AuthContext'
 import { CATEGORIES } from '../lib/campaignsEnums'
 import { useClosestToGoalCampaigns } from '../lib/useCampaigns'
 import { CampaignApiStatusList } from '../components/CampaignApiStatusList'
+import { PlatformImpact } from '../components/PlatformImpact'
 
 const STEPS = [
   { icon: Search, title: 'Escolha uma campanha', text: 'Veja o que cada instituição precisa e quanto falta para a meta.' },
@@ -12,6 +13,7 @@ const STEPS = [
 ]
 
 const sectionTitle = 'text-2xl font-extrabold tracking-tight text-dark sm:text-3xl'
+const sectionTitleCenter = 'text-2xl font-extrabold tracking-tight text-dark sm:text-5xl'
 
 export default function HomePage() {
   const { user } = useAuth()
@@ -98,6 +100,14 @@ export default function HomePage() {
           onRetry={reload}
           emptyMessage='Ainda não há campanhas ativas.'
         />
+      </section>
+
+      {/* impacto da plataforma (RF27) */}
+      <section aria-labelledby="impacto">
+        <div className="mb-10 flex items-center justify-center gap-10">
+          <h2 id="impacto" className={sectionTitleCenter}>Impacto total</h2>
+        </div>
+        <PlatformImpact />
       </section>
     </div>
   )
