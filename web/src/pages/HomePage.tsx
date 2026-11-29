@@ -105,7 +105,7 @@ export default function HomePage() {
       {/* impacto da plataforma (RF27) */}
       <section aria-labelledby="impacto">
         <div className="mb-10 flex items-center justify-center gap-10">
-          <h2 id="impacto" className={sectionTitleCenter}>Impacto total</h2>
+          <h2 id="impacto" className={sectionTitleCenter}>Impacto do Donatin</h2>
         </div>
         <PlatformImpact />
       </section>
