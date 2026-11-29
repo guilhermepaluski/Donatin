@@ -13,13 +13,17 @@ public class AuthController : ControllerBase // ControllerBase vem do 'Microsoft
   private readonly IUserRepository _userRepository;
   private readonly IPasswordHasher _passwordHasher;
   private readonly ITokenService _tokenService;
+  private readonly IEmailSender _emailSender;
+  private readonly IConfiguration _configuration;
 
   // injeta as interfaces de Services e de Repositories
-  public AuthController(IUserRepository userRepository, IPasswordHasher passwordHasher, ITokenService tokenService)
+  public AuthController(IUserRepository userRepository, IPasswordHasher passwordHasher, ITokenService tokenService, IEmailSender emailSender, IConfiguration configuration)
   {
     _userRepository = userRepository;
     _passwordHasher = passwordHasher;
     _tokenService = tokenService;
+    _emailSender = emailSender;
+    _configuration = configuration;
   }
 
   // POST /api/auth/register
@@ -95,4 +99,12 @@ public class AuthController : ControllerBase // ControllerBase vem do 'Microsoft
 
     return Ok(new AuthResponse(token, user.Id, user.Name, user.Email));
   }
+
+  // POST /api/auth/forgot-password (RF03)
+  [HttpPost("forgot-password")]
+  public Task<IActionResult> ForgotPassword([FromBody] ForgotPasswordRequest request, CancellationToken cancellationToken) => throw new NotImplementedException();
+
+  // POST /api/auth/reset-password (RF03)
+  [HttpPost("reset-password")]
+  public Task<IActionResult> ResetPassword([FromBody] ResetPasswordRequest request, CancellationToken cancellationToken) => throw new NotImplementedException();
 }

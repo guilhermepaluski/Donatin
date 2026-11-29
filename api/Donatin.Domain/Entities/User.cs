@@ -19,10 +19,16 @@ public class User
   public string Email { get; private set; } = string.Empty;
   public string PasswordHash { get; private set; } = string.Empty;
   public bool ShowAddressPublicly { get; private set; }
+
+  // recuperação de senha (RF03): só o hash do código do link é guardado, e ele vale por 30 minutos
+  public string? PasswordResetTokenHash { get; private set; }
+  public DateTime? PasswordResetExpiresAt { get; private set; }
+  public static readonly TimeSpan PasswordResetLifetime = TimeSpan.FromMinutes(30);
   public DateTime CreatedAt { get; private set; }
 
   // Propriedade calculada
   public bool IsInstitution => !string.IsNullOrWhiteSpace(CpfCnpj);
+  public bool HasValidPasswordReset => false;
 
   // Construtor privado para o EF Core / ORM
   private User()
@@ -66,6 +72,10 @@ public class User
     AboutMe = aboutMe;
     ProfilePhotoUrl = string.IsNullOrWhiteSpace(profilePhotoUrl) ? null : profilePhotoUrl.Trim();
   }
+
+  public void StartPasswordReset(string tokenHash) => throw new NotImplementedException();
+
+  public void ResetPassword(string newPasswordHash) => throw new NotImplementedException();
 
   // método chamado em CampaignsController.cs
   public bool HasCompleteAddress =>

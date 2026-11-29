@@ -31,4 +31,10 @@ describe('LoginPage', () => {
     expect(await screen.findByText('E-mail ou senha inválidos.')).toBeInTheDocument()
     expect(login).toHaveBeenCalledWith({ email: 'maria@email.com', password: '123456' })
   })
+
+  it('tem o link "Esqueci minha senha" (RF03)', () => {
+    renderPage()
+
+    expect(screen.getByRole('link', { name: 'Esqueci minha senha' })).toHaveAttribute('href', '/forgot-password')
+  })
 })

@@ -5,6 +5,7 @@ using Donatin.Domain.Interfaces.Repositories;
 using Donatin.Domain.Interfaces.Services;
 using Donatin.Tests.Helpers;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Configuration;
 using Moq;
 
 namespace Donatin.Tests.Controllers;
@@ -14,6 +15,10 @@ public class AuthControllerTests
   private readonly Mock<IUserRepository> _users = new();
   private readonly Mock<IPasswordHasher> _hasher = new();
   private readonly Mock<ITokenService> _tokens = new();
+  private readonly Mock<IEmailSender> _email = new();
+  private readonly IConfiguration _config = new ConfigurationBuilder()
+    .AddInMemoryCollection(new Dictionary<string, string?> { ["Cors:AllowedOrigins:0"] = "https://donatin.app/" })
+    .Build();
 
   public AuthControllerTests()
   {
@@ -22,7 +27,7 @@ public class AuthControllerTests
     _tokens.Setup(t => t.GenerateToken(It.IsAny<User>())).Returns("token-falso");
   }
 
-  private AuthController Controller() => new(_users.Object, _hasher.Object, _tokens.Object);
+  private AuthController Controller() => new(_users.Object, _hasher.Object, _tokens.Object, _email.Object, _config);
 
   private static RegisterRequest Register(string email = "maria@email.com", string? cnpj = null) =>
     new("Maria", cnpj, null, "(47) 99999-9999", null, null, null, null, null,
@@ -113,5 +118,108 @@ public class AuthControllerTests
 
     Assert.IsType<UnauthorizedObjectResult>(result);
     _tokens.Verify(t => t.GenerateToken(It.IsAny<User>()), Times.Never);
+  }
+
+  // ---------- POST /auth/forgot-password e /auth/reset-password (RF03) ----------
+
+  private User ExistingUser()
+  {
+    var user = TestData.User(); // maria@email.com
+    _users.Setup(r => r.GetByEmailAsync("maria@email.com", It.IsAny<CancellationToken>())).ReturnsAsync(user);
+    return user;
+  }
+
+  private static string MessageOf(IActionResult result) =>
+    ((ObjectResult)result).Value!.GetType().GetProperty("message")!.GetValue(((ObjectResult)result).Value)!.ToString()!;
+
+  [Fact]
+  public async Task ForgotPassword_ContaExistente_GuardaOHashDoCodigoEEnviaOLink()
+  {
+    var user = ExistingUser();
+    string? body = null;
+    _email.Setup(e => e.SendAsync("maria@email.com", It.IsAny<string>(), It.IsAny<string>(), It.IsAny<CancellationToken>()))
+      .Callback<string, string, string, CancellationToken>((_, _, html, _) => body = html);
+
+    var result = await Controller().ForgotPassword(new ForgotPasswordRequest(" Maria@Email.com "), CancellationToken.None);
+
+    Assert.IsType<OkObjectResult>(result);
+    Assert.StartsWith("hash:", user.PasswordResetTokenHash); // no banco vai só o hash do código
+    Assert.True(user.HasValidPasswordReset);
+    Assert.Contains("https://donatin.app/reset-password?email=maria%40email.com&token=", body);
+    Assert.Contains(user.PasswordResetTokenHash!["hash:".Length..], body); // o código do link é o que foi "criptografado"
+    _users.Verify(r => r.UpdateAsync(user, It.IsAny<CancellationToken>()), Times.Once);
+  }
+
+  [Fact]
+  public async Task ForgotPassword_ContaInexistente_RespondeIgualENaoEnviaEmail()
+  {
+    var result = await Controller().ForgotPassword(new ForgotPasswordRequest("ninguem@email.com"), CancellationToken.None);
+
+    Assert.IsType<OkObjectResult>(result);
+    Assert.Equal("Se esse e-mail estiver cadastrado, enviamos um link para redefinir a senha.", MessageOf(result));
+    _email.Verify(e => e.SendAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Never);
+  }
+
+  [Fact]
+  public async Task ForgotPassword_FalhaNoEnvio_Retorna503()
+  {
+    ExistingUser();
+    _email.Setup(e => e.SendAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<CancellationToken>()))
+      .ThrowsAsync(new InvalidOperationException("sem configuração"));
+
+    var result = await Controller().ForgotPassword(new ForgotPasswordRequest("maria@email.com"), CancellationToken.None);
+
+    Assert.Equal(503, Assert.IsType<ObjectResult>(result).StatusCode);
+  }
+
+  [Fact]
+  public async Task ResetPassword_CodigoCerto_TrocaASenhaEInvalidaOLink()
+  {
+    var user = ExistingUser();
+    user.StartPasswordReset("hash-do-codigo");
+    _hasher.Setup(h => h.VerifyPassword("codigo", "hash-do-codigo")).Returns(true);
+
+    var result = await Controller().ResetPassword(new ResetPasswordRequest("maria@email.com", "codigo", "NovaSenha@1"), CancellationToken.None);
+
+    Assert.IsType<OkObjectResult>(result);
+    Assert.Equal("hash:NovaSenha@1", user.PasswordHash);
+    Assert.Null(user.PasswordResetTokenHash); // o mesmo link não funciona de novo
+    _users.Verify(r => r.UpdateAsync(user, It.IsAny<CancellationToken>()), Times.Once);
+  }
+
+  [Fact]
+  public async Task ResetPassword_CodigoErrado_RetornaBadRequest()
+  {
+    var user = ExistingUser();
+    user.StartPasswordReset("hash-do-codigo");
+    _hasher.Setup(h => h.VerifyPassword("outro", "hash-do-codigo")).Returns(false);
+
+    var result = await Controller().ResetPassword(new ResetPasswordRequest("maria@email.com", "outro", "NovaSenha@1"), CancellationToken.None);
+
+    Assert.Equal("Link inválido ou expirado. Peça um novo.", MessageOf(Assert.IsType<BadRequestObjectResult>(result)));
+    Assert.Equal("hash", user.PasswordHash);
+  }
+
+  [Fact]
+  public async Task ResetPassword_LinkExpirado_RetornaBadRequest()
+  {
+    var user = ExistingUser();
+    user.StartPasswordReset("hash-do-codigo");
+    TestData.SetPrivate(user, "PasswordResetExpiresAt", DateTime.UtcNow.AddMinutes(-1));
+    _hasher.Setup(h => h.VerifyPassword("codigo", "hash-do-codigo")).Returns(true);
+
+    var result = await Controller().ResetPassword(new ResetPasswordRequest("maria@email.com", "codigo", "NovaSenha@1"), CancellationToken.None);
+
+    Assert.IsType<BadRequestObjectResult>(result);
+    _users.Verify(r => r.UpdateAsync(It.IsAny<User>(), It.IsAny<CancellationToken>()), Times.Never);
+  }
+
+  [Fact]
+  public async Task ResetPassword_SemPedidoOuContaInexistente_RetornaBadRequest()
+  {
+    ExistingUser(); // nunca pediu para redefinir
+
+    Assert.IsType<BadRequestObjectResult>(await Controller().ResetPassword(new ResetPasswordRequest("maria@email.com", "codigo", "NovaSenha@1"), CancellationToken.None));
+    Assert.IsType<BadRequestObjectResult>(await Controller().ResetPassword(new ResetPasswordRequest("ninguem@email.com", "codigo", "NovaSenha@1"), CancellationToken.None));
   }
 }

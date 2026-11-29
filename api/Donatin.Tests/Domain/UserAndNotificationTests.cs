@@ -83,4 +83,48 @@ public class NotificationTests
 
     Assert.True(n.Read);
   }
+
+  // ---------- recuperação de senha (RF03) ----------
+
+  [Fact]
+  public void StartPasswordReset_GuardaOHashEValePor30Minutos()
+  {
+    var user = TestData.User();
+
+    user.StartPasswordReset("hash-do-codigo");
+
+    Assert.Equal("hash-do-codigo", user.PasswordResetTokenHash);
+    Assert.InRange(user.PasswordResetExpiresAt!.Value, DateTime.UtcNow.AddMinutes(29), DateTime.UtcNow.AddMinutes(31));
+    Assert.True(user.HasValidPasswordReset);
+  }
+
+  [Fact]
+  public void ResetPassword_TrocaASenhaEApagaOCodigo()
+  {
+    var user = TestData.User();
+    user.StartPasswordReset("hash-do-codigo");
+
+    user.ResetPassword("novo-hash");
+
+    Assert.Equal("novo-hash", user.PasswordHash);
+    Assert.Null(user.PasswordResetTokenHash);
+    Assert.Null(user.PasswordResetExpiresAt);
+    Assert.False(user.HasValidPasswordReset);
+  }
+
+  [Fact]
+  public void ResetPassword_SemPedido_LancaExcecao()
+  {
+    Assert.Throws<InvalidOperationException>(() => TestData.User().ResetPassword("novo-hash"));
+  }
+
+  [Fact]
+  public void ResetPassword_LinkExpirado_LancaExcecao()
+  {
+    var user = TestData.User();
+    user.StartPasswordReset("hash-do-codigo");
+    TestData.SetPrivate(user, "PasswordResetExpiresAt", DateTime.UtcNow.AddSeconds(-1));
+
+    Assert.Throws<InvalidOperationException>(() => user.ResetPassword("novo-hash"));
+  }
 }
