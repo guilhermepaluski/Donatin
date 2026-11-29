@@ -134,6 +134,27 @@ export interface CampaignRequest {
   deliveryUf?: string
 }
 
+// Espelham os DTOs de GET /impact/mine e GET /impact (RF27)
+export interface CategoryImpact {
+  category: CampaignCategory
+  items: number
+}
+
+export interface MyImpact {
+  itemsDonated: number
+  completedDonations: number
+  campaignsHelped: number
+  byCategory: CategoryImpact[]
+  itemsReceived: number
+}
+
+export interface PlatformImpact {
+  itemsDonated: number
+  completedDonations: number
+  institutions: number
+  activeCampaigns: number
+}
+
 export type DonationMethod = 'Coleta' | 'Entrega'
 export type DonationStatus = 'Concluida' | 'Pendente' | 'Expirada' | 'Cancelada'
 
