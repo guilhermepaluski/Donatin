@@ -76,6 +76,12 @@ export interface PublicProfile {
   address: string | null
 }
 
+// Espelha InstitutionDTO (GET /institutions, RF13)
+export interface Institution {
+  profile: PublicProfile
+  activeCampaigns: number
+}
+
 // Espelha CampaignResponseDTO (GET /campaigns)
 export type CampaignCategory = 'Animais' | 'Educacao' | 'Roupas' | 'Higiene' | 'Lazer'
 export type ReceiveOption = 'Coleta' | 'Entrega' | 'ColetaOuEntrega'

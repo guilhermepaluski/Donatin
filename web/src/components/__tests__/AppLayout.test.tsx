@@ -74,9 +74,12 @@ describe('AppLayout', () => {
     expect(footer.getByRole('link', { name: 'Termos de Uso' })).toHaveAttribute('href', '/terms')
   })
 
-  it('rodapé: não tem link de "Instituições" (lista de instituições fica para depois)', () => {
+  it('menu e rodapé levam para a lista de instituições (RF13)', () => {
     renderLayout()
 
-    expect(within(screen.getByRole('contentinfo')).queryByRole('link', { name: 'Instituições' })).toBeNull()
+    expect(within(screen.getByRole('navigation', { name: 'Principal' })).getByRole('link', { name: 'Instituições' }))
+      .toHaveAttribute('href', '/institutions')
+    expect(within(screen.getByRole('contentinfo')).getByRole('link', { name: 'Ver instituições' }))
+      .toHaveAttribute('href', '/institutions')
   })
 })

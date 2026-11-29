@@ -99,6 +99,7 @@ sequenceDiagram
 - **Busca** — `GET /campaigns?category=&keyword=` → `CampaignRepository.SearchActiveAsync` traz só campanhas **ativas e no prazo** (RN14). A Home usa `GET /campaigns/closest-to-goal?limit=3`.
 - **Encerrar** — `DELETE /campaigns/{id}` não apaga: chama `campaign.CloseCampaign()` (`IsActive = false`), o chamado **soft delete**, para manter o histórico das doações. Só o dono pode (403).
 - **Editar e encerrar na tela** — na `CampaignDetailsPage`, o dono de uma campanha ativa vê os botões "Editar campanha" e "Encerrar campanha" (este pede confirmação, porque a campanha não pode ser reaberta). Editar abre a `EditCampaignPage` (`/campaigns/:id/edit`), que reaproveita o formulário da `CreateCampaignPage` já preenchido e salva com `PUT /campaigns/{id}`, regras em `Campaign.UpdateCampaign()`.
+- **Instituições (RF13)** — `GET /institutions?keyword=` (público) → `UserRepository.GetInstitutionsAsync` traz quem tem CNPJ, filtrando por nome, cidade ou bairro. O `InstitutionsController` conta as campanhas ativas de cada uma (reaproveita o `SearchActiveAsync`) e ordena: primeiro quem tem campanhas ativas, depois por nome. Cada item é o mesmo `PublicUserDTO` do perfil público (só instituições mostram telefone e endereço) + `ActiveCampaigns`. No front, a `InstitutionsPage` (`/institutions`) mostra os cards; "Ver no mapa" é só um link para `google.com/maps/search/?api=1&query=<endereço>` (`lib/maps.ts`), sem chave de API nem coordenadas no banco.
 - **Calculados** — `IsGoalReached` (arrecadado ≥ meta) e `HasExpired` (prazo passou) são propriedades calculadas, não colunas do banco.
 
 ---
@@ -238,6 +239,7 @@ Todo controller que muda o estado de uma doação chama um `Notify(destinatário
 | GET | `/api/users/me` | ✔ | Meu perfil |
 | PUT | `/api/users/me` | ✔ | Edita meu perfil |
 | GET | `/api/users/{id}/public` | — | Perfil público |
+| GET | `/api/institutions` | — | Instituições com campanhas ativas (`?keyword=` nome, cidade ou bairro) |
 | GET | `/api/campaigns` | — | Campanhas ativas (`?category=&keyword=`) |
 | GET | `/api/campaigns/closest-to-goal` | — | Mais perto da meta (Home) |
 | GET | `/api/campaigns/{id}` | — | Detalhe |

@@ -12,6 +12,7 @@ export default function AppLayout() {
   const links = [
     { to: '/', label: 'Início', end: true },
     { to: '/campaigns', label: 'Campanhas', end: false },
+    { to: '/institutions', label: 'Instituições', end: false },
     { to: '/my-donations', label: 'Doações', end: false },
   ]
 
@@ -82,6 +83,10 @@ export default function AppLayout() {
 
             <Link to="/campaigns" className="text-sm text-white hover:text-green-600">
               Explorar campanhas
+            </Link>
+
+            <Link to="/institutions" className="text-sm text-white hover:text-green-600">
+              Ver instituições
             </Link>
 
             <Link to="/how-it-works" className="text-sm text-white hover:text-green-600">
