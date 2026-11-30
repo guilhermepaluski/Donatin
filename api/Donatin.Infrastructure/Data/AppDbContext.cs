@@ -28,6 +28,7 @@ public class AppDbContext : DbContext
             entity.Property(u => u.Name).IsRequired().HasMaxLength(100);
             entity.Property(u => u.Email).IsRequired().HasMaxLength(150);
             entity.Property(u => u.PasswordHash).IsRequired();
+            entity.Property(u => u.PasswordResetTokenHash).HasMaxLength(100); // hash BCrypt do código do link (RF03)
             entity.Property(u => u.City).IsRequired().HasMaxLength(100);
             entity.Property(u => u.Uf).IsRequired().HasMaxLength(2);
             entity.Property(u => u.CpfCnpj).HasMaxLength(14);

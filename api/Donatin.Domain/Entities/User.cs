@@ -28,7 +28,7 @@ public class User
 
   // Propriedade calculada
   public bool IsInstitution => !string.IsNullOrWhiteSpace(CpfCnpj);
-  public bool HasValidPasswordReset => false;
+  public bool HasValidPasswordReset => PasswordResetTokenHash != null && PasswordResetExpiresAt > DateTime.UtcNow;
 
   // Construtor privado para o EF Core / ORM
   private User()
@@ -73,9 +73,23 @@ public class User
     ProfilePhotoUrl = string.IsNullOrWhiteSpace(profilePhotoUrl) ? null : profilePhotoUrl.Trim();
   }
 
-  public void StartPasswordReset(string tokenHash) => throw new NotImplementedException();
+  // RF03: guarda o hash do código enviado por e-mail (um pedido novo substitui o anterior)
+  public void StartPasswordReset(string tokenHash)
+  {
+    PasswordResetTokenHash = tokenHash;
+    PasswordResetExpiresAt = DateTime.UtcNow.Add(PasswordResetLifetime);
+  }
 
-  public void ResetPassword(string newPasswordHash) => throw new NotImplementedException();
+  // RF03: troca a senha e apaga o código, para o link não ser usado de novo
+  public void ResetPassword(string newPasswordHash)
+  {
+    if (!HasValidPasswordReset)
+      throw new InvalidOperationException("Link inválido ou expirado. Peça um novo.");
+
+    PasswordHash = newPasswordHash;
+    PasswordResetTokenHash = null;
+    PasswordResetExpiresAt = null;
+  }
 
   // método chamado em CampaignsController.cs
   public bool HasCompleteAddress =>

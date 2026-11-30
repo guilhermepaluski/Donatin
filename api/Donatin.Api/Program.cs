@@ -22,6 +22,7 @@ builder.Services.AddScoped<IDonationRepository, DonationRepository>();
 builder.Services.AddScoped<IScheduleRepository, ScheduleRepository>();
 builder.Services.AddScoped<INotificationRepository, NotificationRepository>();
 builder.Services.AddScoped<IImageStorage, BlobImageStorage>();
+builder.Services.AddScoped<IEmailSender, SmtpEmailSender>();
 
 // ConnectionString vem do .env / variável de ambiente
 var connectionString = Environment.GetEnvironmentVariable("ConnectionStrings__DonatinDb")
