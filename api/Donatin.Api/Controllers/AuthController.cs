@@ -19,7 +19,7 @@ public class AuthController : ControllerBase // ControllerBase vem do 'Microsoft
   private readonly IConfiguration _configuration;
 
   // mesma resposta exista ou não a conta: assim ninguém descobre quais e-mails estão cadastrados
-  private const string ForgotPasswordMessage = "Se esse e-mail estiver cadastrado, enviamos um link para redefinir a senha.";
+  private const string ResetLinkSentMessage = "Se esse e-mail estiver cadastrado, enviamos um link para redefinir a senha.";
 
   // injeta as interfaces de Services e de Repositories
   public AuthController(IUserRepository userRepository, IPasswordHasher passwordHasher, ITokenService tokenService, IEmailSender emailSender, IConfiguration configuration)
@@ -112,7 +112,7 @@ public class AuthController : ControllerBase // ControllerBase vem do 'Microsoft
     var email = request.Email.Trim().ToLowerInvariant();
     var user = await _userRepository.GetByEmailAsync(email, cancellationToken);
     if (user == null)
-      return Ok(new { message = ForgotPasswordMessage });
+      return Ok(new { message = ResetLinkSentMessage });
 
     // código aleatório e seguro; no banco vai só o hash (BCrypt), igual à senha
     var token = Convert.ToHexString(RandomNumberGenerator.GetBytes(32));
@@ -136,7 +136,7 @@ public class AuthController : ControllerBase // ControllerBase vem do 'Microsoft
       return StatusCode(503, new { message = "Não foi possível enviar o e-mail agora. Tente novamente mais tarde." });
     }
 
-    return Ok(new { message = ForgotPasswordMessage });
+    return Ok(new { message = ResetLinkSentMessage });
   }
 
   // POST /api/auth/reset-password (RF03): troca a senha usando o código do link
