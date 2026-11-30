@@ -3,10 +3,10 @@ import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { Link, useNavigate } from 'react-router-dom'
-import { HandHeart, Lock, Mail } from 'lucide-react'
+import { Lock, Mail } from 'lucide-react'
 import { Button } from '../components/PillButton'
 import { TextField } from '../components/TextField'
-import { FloatingEmojis } from '../components/FloatingEmojis'
+import { AuthPanel } from '../components/AuthPanel'
 import { useAuth } from '../auth/AuthContext'
 import { ApiError } from '../lib/api'
 
@@ -43,16 +43,7 @@ export default function LoginPage() {
   return (
     <main className="grid min-h-screen lg:grid-cols-2">
       {/* Pannel */}
-      <aside className="relative hidden flex-col items-center justify-center gap-6 overflow-hidden bg-dark p-12 text-center text-white lg:flex">
-        <FloatingEmojis />
-        <div className="relative flex size-40 items-center justify-center rounded-full bg-white">
-          <HandHeart className="size-20 text-primary" aria-hidden />
-        </div>
-        <h1 className="relative text-6xl font-extrabold">Donatin</h1>
-        <p className="relative max-w-sm text-2xl font-medium leading-snug">
-          Pequenos gestos, grandes transformações.
-        </p>
-      </aside>
+      <AuthPanel />
 
       {/* Forms */}
       <section className="flex items-center justify-center bg-white px-6 py-12">
@@ -81,6 +72,9 @@ export default function LoginPage() {
               error={errors.password?.message}
               {...register('password')}
             />
+            <p className="-mt-2 text-right text-sm">
+              <Link to="/forgot-password" className="font-medium text-primary hover:underline">Esqueci minha senha</Link>
+            </p>
 
             {formError && (
               <p role="alert" className="rounded-xl bg-red-50 px-3 py-2 text-sm text-red-700">{formError}</p>

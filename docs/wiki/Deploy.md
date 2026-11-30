@@ -36,6 +36,8 @@ Os segredos ficam nas **variáveis de ambiente** do App Service (Configurações
 | `Jwt__Secret` | Chave de assinatura do JWT (mín. 32 caracteres; a API não sobe sem ela) |
 | `Cors__AllowedOrigins__0` | URL do front, a única origem que pode chamar a API pelo navegador |
 | `Storage__ConnectionString` | Cadeia de conexão da conta de armazenamento (upload de imagens). Sem ela a API sobe normalmente; só o upload falha |
+| `Email__User` | Conta do Gmail que envia os e-mails de recuperação de senha (RF03) |
+| `Email__Password` | **Senha de app** dessa conta (não é a senha normal do Gmail). Sem ela a API sobe normalmente; só o envio do e-mail falha (503) |
 
 > O `__` (dois sublinhados) é como o .NET lê seções do `appsettings.json` a partir de variáveis de ambiente: `Jwt__Secret` vira `Jwt:Secret`.
 

@@ -5,8 +5,9 @@ import { z } from 'zod'
 import { Link, useNavigate } from 'react-router-dom'
 import { Button } from '../components/PillButton'
 import { TextField } from '../components/TextField'
-import { FloatingEmojis } from '../components/FloatingEmojis'
-import { Building2, FileText, Hash, HandHeart, Lock, Mail, MapPin, Phone, User } from 'lucide-react'
+import { AuthPanel } from '../components/AuthPanel'
+import { passwordSchema } from '../lib/passwordRules'
+import { Building2, FileText, Hash, Lock, Mail, MapPin, Phone, User } from 'lucide-react'
 import { digits, maskCep, maskCnpj, maskPhone, maskUf } from '../lib/masks'
 import { useAuth } from '../auth/AuthContext'
 import { ApiError } from '../lib/api'
@@ -28,9 +29,7 @@ const schema = z.object({
   city: required('Informe a cidade.'),
   uf: z.string().length(2, 'Use 2 letras (ex.: SC).'),
   email: z.string().min(1, 'Informe o e-mail.').email('Formato de e-mail inválido.'),
-  password: z.string()
-    .min(8, 'A senha deve ter pelo menos 8 caracteres.')
-    .regex(/^(?=.*[A-Z])(?=.*[!@#$%^&*(),.? "':{}|<>]).*$/, 'Inclua uma letra maiúscula e um caractere especial.'),
+  password: passwordSchema,
 }).superRefine((v, ctx) => {
   // CNPJ e endereço só valem para instituição
   if (!v.isInstitution) return
@@ -105,16 +104,7 @@ export default function RegisterPage() {
   return (
     <main className="grid min-h-screen lg:grid-cols-2">
       {/* Pannel */}
-      <aside className="relative hidden flex-col items-center justify-center gap-6 overflow-hidden bg-dark p-12 text-center text-white lg:flex">
-        <FloatingEmojis />
-        <div className="relative flex size-40 items-center justify-center rounded-full bg-white">
-          <HandHeart className="size-20 text-primary" aria-hidden />
-        </div>
-        <h1 className="relative text-6xl font-extrabold">Donatin</h1>
-        <p className="relative max-w-sm text-2xl font-medium leading-snug">
-          Pequenos gestos, grandes transformações.
-        </p>
-      </aside>
+      <AuthPanel />
 
       {/* Forms */}
       <section className="flex items-center justify-center bg-white px-6 py-12">
