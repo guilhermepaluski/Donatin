@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { CheckCircle2, MapPin, Package, Phone, StickyNote, Truck, XCircle } from 'lucide-react'
+import { CheckCircle2, Hourglass, MapPin, Package, PackageCheck, Phone, StickyNote, Truck, XCircle } from 'lucide-react'
 import { RECEIVE_LABELS } from '../lib/campaignsEnums'
 import { STATUS } from '../lib/donationsEnums'
 import { digits } from '../lib/masks'
@@ -11,17 +11,20 @@ interface Props {
   view: 'requester' | 'owner' // quem pediu ou dono do anúncio
   busy?: boolean
   scheduleActions: ScheduleActionHandlers
+  onDeliver: () => void
   onConfirm: () => void
   onCancel: () => void
 }
 
 const line = 'flex items-start gap-2'
 const icon = 'mt-0.5 shrink-0 text-primary'
+const confirmButton = 'flex cursor-pointer gap-2 rounded-full border bg-white px-5 py-2 text-sm font-bold text-primary hover:bg-primary hover:text-white disabled:cursor-not-allowed disabled:opacity-60'
 
-export function ItemRequestCard({ request: r, view, busy, scheduleActions, onConfirm, onCancel }: Props) {
+export function ItemRequestCard({ request: r, view, busy, scheduleActions, onDeliver, onConfirm, onCancel }: Props) {
   const status = STATUS[r.status]
   const pending = r.status === 'Pendente'
   const isRequester = view === 'requester'
+  const delivered = !!r.deliveredAt
   const phone = isRequester ? r.advertisementOwnerPhone : r.requesterPhone
   // quem precisa se deslocar vê o endereço do outro lado
   const address = isRequester ? r.pickupAddress : r.requesterAddress
@@ -80,10 +83,21 @@ export function ItemRequestCard({ request: r, view, busy, scheduleActions, onCon
           <button type="button" onClick={onCancel} disabled={busy} className="flex cursor-pointer gap-2 rounded-full border border-red-900 bg-red-900 px-5 py-2 text-sm font-bold text-white hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-60">
             <XCircle size={20} aria-hidden /> Cancelar pedido
           </button>
-          {isRequester && (
-            <button type="button" onClick={onConfirm} disabled={busy} className="flex cursor-pointer gap-2 rounded-full border bg-white px-5 py-2 text-sm font-bold text-primary hover:bg-primary hover:text-white disabled:cursor-not-allowed disabled:opacity-60">
+          {!isRequester && !delivered && (
+            <button type="button" onClick={onDeliver} disabled={busy} className={confirmButton}>
+              <PackageCheck size={20} aria-hidden /> Marcar como entregue
+            </button>
+          )}
+          {isRequester && delivered && (
+            <button type="button" onClick={onConfirm} disabled={busy} className={confirmButton}>
               <CheckCircle2 size={20} aria-hidden /> Item recebido
             </button>
+          )}
+          {(isRequester ? !delivered : delivered) && (
+            <p role="status" className="flex items-center gap-2 text-sm text-neutral-600">
+              <Hourglass size={16} aria-hidden className="text-primary" />
+              {isRequester ? 'Aguardando o dono do anúncio marcar o item como entregue.' : 'Aguardando quem pediu confirmar o recebimento.'}
+            </p>
           )}
         </footer>
       )}

@@ -177,7 +177,7 @@ export default function CreateAdvertisementPage({ advertisement }: { advertiseme
           <section className={card}>
             <h2 className="text-lg font-bold text-dark">Endereço de retirada</h2>
             <p className="-mt-2 text-sm text-neutral-600">
-              Onde as pessoas vão buscar o item. <b className="text-red-600">Este endereço será exibido publicamente</b> no anúncio.
+              Onde as pessoas vão buscar o item. <b className="text-red-600">Este endereço será exibido publicamente</b> para todos os visitantes. É recomendável informar um ponto de retirada, não necessariamente a sua casa.
             </p>
             <AddressFields fields={[
               { label: 'CEP', placeholder: '00000-000', error: errors.pickupCep?.message, input: { inputMode: 'numeric', ...masked('pickupCep', maskCep) } },

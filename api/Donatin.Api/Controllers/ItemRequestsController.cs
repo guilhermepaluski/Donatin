@@ -4,6 +4,7 @@ using Donatin.Domain.Enums;
 using Donatin.Domain.Interfaces.Repositories;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using System.Security.Claims;
 
 namespace Donatin.Api.Controllers;
@@ -132,7 +133,32 @@ public class ItemRequestsController : ControllerBase
   }
 
   [HttpPost("{id:guid}/deliver")]
-  public Task<ActionResult<ItemRequestResponseDTO>> MarkAsDelivered(Guid id) => throw new NotImplementedException();
+  public async Task<ActionResult<ItemRequestResponseDTO>> MarkAsDelivered(Guid id)
+  {
+    if (!TryGetUserId(out var userId))
+      return Unauthorized(new { message = "Usuário não autenticado." });
+
+    var request = await _itemRequestRepository.GetRequestByIdAsync(id);
+    if (request == null)
+      return NotFound(new { message = "Pedido não encontrado." });
+
+    if (request.Advertisement!.UserId != userId)
+      return StatusCode(403, new { message = "Apenas quem criou o anúncio pode marcar o item como entregue." });
+
+    try
+    {
+      request.MarkAsDelivered();
+
+      await Notify(request.UserId, request.Id, NotificationType.Lembrete, $"O dono do anúncio \"{request.Advertisement.Title}\" marcou o item como entregue. Quando receber, clique em \"Item recebido\".");
+      await _itemRequestRepository.SaveChangesAsync();
+
+      return Ok(ItemRequestResponseDTO.FromEntity(request, userId));
+    }
+    catch (InvalidOperationException ex)
+    {
+      return BadRequest(new { message = ex.Message });
+    }
+  }
 
   [HttpPost("{id:guid}/confirm")] // POST quem pediu confirma que recebeu o item (RF20/RN06)
   public async Task<ActionResult<ItemRequestResponseDTO>> ConfirmReceipt(Guid id)
@@ -164,6 +190,10 @@ public class ItemRequestsController : ControllerBase
     catch (InvalidOperationException ex)
     {
       return BadRequest(new { message = ex.Message });
+    }
+    catch (DbUpdateConcurrencyException)
+    {
+      return Conflict(new { message = "O anúncio foi atualizado ao mesmo tempo por outra pessoa. Tente de novo." });
     }
   }
 

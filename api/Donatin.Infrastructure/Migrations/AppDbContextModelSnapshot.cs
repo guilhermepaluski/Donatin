@@ -36,6 +36,7 @@ namespace Donatin.Infrastructure.Migrations
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<decimal>("DeliveredAmount")
+                        .IsConcurrencyToken()
                         .HasColumnType("numeric");
 
                     b.Property<string>("Description")
@@ -242,6 +243,9 @@ namespace Donatin.Infrastructure.Migrations
 
                     b.Property<Guid>("AdvertisementId")
                         .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("DeliveredAt")
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("DonationMethod")
                         .IsRequired()

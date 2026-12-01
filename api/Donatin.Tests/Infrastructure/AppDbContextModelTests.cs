@@ -44,6 +44,12 @@ public class AppDbContextModelTests
     Assert.True(HasUniqueIndexOn<Schedule>(nameof(Schedule.ItemRequestId)));
   }
 
+  [Fact]
+  public void Advertisement_QuantidadeEntregueTemControleDeConcorrencia()
+  {
+    Assert.True(Entity<Advertisement>().FindProperty(nameof(Advertisement.DeliveredAmount))!.IsConcurrencyToken);
+  }
+
   [Theory]
   [InlineData(typeof(Advertisement), nameof(Advertisement.Category))]
   [InlineData(typeof(Advertisement), nameof(Advertisement.ReceiveOption))]

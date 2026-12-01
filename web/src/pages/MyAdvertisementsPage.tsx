@@ -82,6 +82,7 @@ export default function MyAdvertisementsPage() {
             request={r}
             view={tab === 'requested' ? 'requester' : 'owner'}
             busy={busyId === r.id}
+            onDeliver={() => act(r.id, `/item-requests/${r.id}/deliver`, 'Não foi possível marcar o item como entregue.')}
             onConfirm={() => act(r.id, `/item-requests/${r.id}/confirm`, 'Não foi possível confirmar o recebimento.')}
             onCancel={() => act(r.id, `/item-requests/${r.id}/cancel`, 'Não foi possível cancelar o pedido.')}
             scheduleActions={{

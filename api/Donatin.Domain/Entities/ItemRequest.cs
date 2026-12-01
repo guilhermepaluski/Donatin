@@ -61,12 +61,24 @@ public class ItemRequest
     RequesterComplement = byDelivery && !string.IsNullOrWhiteSpace(requesterComplement) ? requesterComplement.Trim() : null;
   }
 
-  public void MarkAsDelivered() => throw new NotImplementedException();
+  public void MarkAsDelivered()
+  {
+    EnsurePending("marcar como entregue");
+
+    if (IsDelivered)
+      throw new InvalidOperationException("Este pedido já foi marcado como entregue.");
+
+    DeliveredAt = DateTime.UtcNow;
+  }
 
   // quem pediu confirma que recebeu o item (RF20/RN06)
   public void ConfirmRequest()
   {
     EnsurePending("confirmar");
+
+    if (!IsDelivered)
+      throw new InvalidOperationException("Aguarde o dono do anúncio marcar o item como entregue.");
+
     Status = DonationStatus.Concluida;
   }
 

@@ -5,6 +5,7 @@ using Donatin.Domain.Enums;
 using Donatin.Domain.Interfaces.Repositories;
 using Donatin.Tests.Helpers;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using Moq;
 
 namespace Donatin.Tests.Controllers;
@@ -354,6 +355,18 @@ public class ItemRequestsControllerTests
 
     Assert.IsType<BadRequestObjectResult>(result.Result);
     Assert.Equal(DonationStatus.Pendente, request.Status);
+  }
+
+  [Fact]
+  public async Task Confirm_OutraConfirmacaoAoMesmoTempo_RetornaConflict()
+  {
+    var request = ExistingRequest();
+    request.MarkAsDelivered();
+    _requests.Setup(r => r.SaveChangesAsync()).ThrowsAsync(new DbUpdateConcurrencyException("o estoque mudou"));
+
+    var result = await ControllerLoggedAs(_requesterId).ConfirmReceipt(request.Id);
+
+    Assert.IsType<ConflictObjectResult>(result.Result);
   }
 
   [Fact]

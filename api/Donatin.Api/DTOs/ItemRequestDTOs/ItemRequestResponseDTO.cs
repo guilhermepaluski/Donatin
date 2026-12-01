@@ -50,6 +50,7 @@ public class ItemRequestResponseDTO
       DonationMethod = r.DonationMethod,
       Status = r.Status,
       RequestedAt = r.RequestedAt,
+      DeliveredAt = r.DeliveredAt,
       ViewerRole = r.UserId == viewerId ? "Requester" : "Owner",
 
       UserId = r.UserId,

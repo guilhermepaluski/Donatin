@@ -130,6 +130,7 @@ public class AppDbContext : DbContext
             entity.Property(l => l.Description).IsRequired().HasMaxLength(2000);
             entity.Property(l => l.Category).IsRequired().HasConversion<string>();
             entity.Property(l => l.Item).IsRequired().HasMaxLength(50);
+            entity.Property(l => l.DeliveredAmount).IsConcurrencyToken(); // just for confirmations at the same time
             entity.Property(l => l.ReceiveOption).IsRequired().HasConversion<string>();
 
             entity.HasOne(l => l.User)
