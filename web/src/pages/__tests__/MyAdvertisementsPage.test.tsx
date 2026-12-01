@@ -45,7 +45,7 @@ describe('MyAdvertisementsPage', () => {
       const confirm = vi.fn()
       renderPage({ 'GET /item-requests/mine': [makeItemRequest()], 'POST /item-requests/req-1/confirm': confirm })
 
-      await userEvent.click(await screen.findByRole('button', { name: /Confirmar recebimento/ }))
+      await userEvent.click(await screen.findByRole('button', { name: /Item recebido/ }))
 
       await waitFor(() => expect(confirm).toHaveBeenCalled())
     })
@@ -111,7 +111,7 @@ describe('MyAdvertisementsPage', () => {
 
       expect(await screen.findByRole('link', { name: 'João Silva' })).toHaveAttribute('href', '/users/requester-1')
       expect(screen.getByText('Rua A, 10 - Centro')).toBeInTheDocument()
-      expect(screen.queryByRole('button', { name: /Confirmar recebimento/ })).toBeNull()
+      expect(screen.queryByRole('button', { name: /Item recebido/ })).toBeNull()
 
       await userEvent.click(screen.getByRole('button', { name: /Solicitar reagendamento/ }))
       await userEvent.type(screen.getByLabelText('Justificativa:'), 'Vou viajar')
