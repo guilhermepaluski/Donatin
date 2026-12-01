@@ -47,7 +47,7 @@ Requisitos do [RFC](../blob/main/docs/RFC-Donatin-Guilherme_Mafra_Paluski.md) e 
 | RN03 | Informações mínimas obrigatórias | ✅ | validações nos DTOs e nos construtores de `Campaign` e `Advertisement` |
 | RN04 | Sem agendamentos no passado | ✅ | `Schedule` (`OnlyFutureSchedules`) |
 | RN05 | Um agendamento ativo por doação | ✅ | índice único em `Schedules.DonationId`; nova data **reagenda** o mesmo registro |
-| RN06 | Expiração após 7 dias sem confirmação | ⏳ | status `Expirada` já existe no modelo |
+| RN06 | Expiração após 7 dias sem confirmação | ➖ | decisão: após conversa com o professor, a expiração automática não foi considerada necessária. Quem doou ou recebe pode cancelar uma doação (ou um pedido) pendente a qualquer momento. O status `Expirada` existe no modelo, mas não é usado |
 | RN07 | Doação concluída não pode ser alterada | ✅ | `Donation.EnsurePending` |
 | RN08 | Recusar agendamento só antes da data prevista | ✅ | `Schedule.RefuseSchedule` |
 | RN09 | Histórico das ações principais | 🟡 | datas de criação + notificações de cada mudança |
@@ -70,12 +70,18 @@ Regras adicionais que surgiram na implementação:
 
 | RNF | Descrição | Situação |
 |---|---|---|
+| RNF01 | Suportar pelo menos 30 usuários simultâneos | 🟡 não medido com teste de carga; a API e o banco ficam em serviços gerenciados da Azure (App Service B1 e PostgreSQL Flexible) |
+| RNF02 | Tempo médio de resposta abaixo de 2 s | ✅ tempo médio de **179 ms** por requisição, medido no Application Insights. Só o cadastro (BCrypt lento de propósito) e a primeira chamada após o *cold start* passam de 1 s (ver [Monitoramento](Monitoramento)) |
+| RNF03 | Telas principais em até 3 s na internet móvel | 🟡 não medido em rede móvel; o build de produção do Vite gera arquivos minificados e as listas carregam com esqueleto (*skeleton*) |
 | RNF04 / RNF05 | Autenticação por e-mail e senha; senha criptografada | ✅ JWT + BCrypt |
 | RNF06 | Funcionalidades privadas só autenticado | ✅ `[Authorize]` na API + `ProtectedRoute` no front |
 | RNF07 | LGPD | 🟡 endereço só guardado quando necessário, doação anônima, Política de Privacidade; exclusão de conta ⏳ |
 | RNF08 | Disponibilidade | ✅ hospedado na Azure, monitorado pelo Application Insights |
+| RNF09 | Recuperação de sessão em falha temporária de conexão | ✅ o JWT (válido por 8 h) fica no `localStorage`: ao recarregar a página ou voltar a conexão, o `AuthContext` restaura a sessão com `GET /users/me`, sem novo login |
 | RNF10 / RNF17 | Expansível, código organizado | ✅ camadas + testes |
+| RNF11 | Banco suporta crescimento sem mudanças estruturais imediatas | ✅ PostgreSQL relacional com chaves estrangeiras e índices nas consultas mais usadas (e-mail, notificações por usuário); toda mudança de estrutura é versionada por migrations |
 | RNF12 / RNF13 / RNF14 | Interface simples, padronizada e responsiva | ✅ Tailwind + componentes reutilizáveis |
+| RNF15 | Poucas etapas para doar ou agendar | ✅ doar (ou pedir um item) é um único formulário, já com a data: o agendamento nasce junto, sem tela extra |
 | RNF16 | Android/iOS com Flutter | ➖ projeto reposicionado para Web Apps |
 | RNF18 | Serviços em nuvem | ✅ Azure |
 | RNF19 | Imagens em serviço externo de mídia, banco guarda só a URL | ✅ Azure Blob Storage (no lugar do Firebase Storage, ver [Decisões Técnicas](Decisoes-Tecnicas)) |
@@ -84,7 +90,7 @@ Regras adicionais que surgiram na implementação:
 
 | Item | Motivo de ter ficado para depois |
 |---|---|
-| RF22 / RN06 — Lembretes e expiração automática | Precisa de uma rotina em segundo plano na API |
+| RF22 — Lembretes automáticos | Precisa de uma rotina em segundo plano na API (o tipo de notificação `Lembrete` já existe) |
 | RN12 — Denúncias | Precisa de um papel de administrador para moderar |
 | Mapa embutido das instituições | Hoje o "Ver no mapa" abre o Google Maps. Um mapa com pinos (Leaflet + OpenStreetMap) precisaria guardar latitude/longitude e converter o endereço em coordenadas no cadastro |
 | Exclusão de conta (LGPD) | Anonimizar os dados pessoais mantendo o histórico |
