@@ -131,4 +131,11 @@ describe('CampaignDetailsPage', () => {
 
     expect(await screen.findByRole('heading', { name: 'Agasalhos para o inverno' })).toBeInTheDocument()
   })
+
+  it('"Ver no mapa" abre o Google Maps com o local de entrega', async () => {
+    renderPage({ 'GET /campaigns/camp-1': makeCampaign() })
+
+    expect(await screen.findByRole('link', { name: 'Ver no mapa' }))
+      .toHaveAttribute('href', 'https://www.google.com/maps/search/?api=1&query=Rua%20XV%2C%20100%20-%20Centro%2C%20Joinville%2FSC')
+  })
 })

@@ -1,0 +1,89 @@
+using Donatin.Domain.Entities;
+using Donatin.Domain.Enums;
+using Donatin.Infrastructure.Data;
+using Donatin.Infrastructure.Repositories;
+using Donatin.Tests.Helpers;
+using Microsoft.EntityFrameworkCore;
+
+namespace Donatin.Tests.Infrastructure.Repositories;
+
+// Banco em memória (EF InMemory): testa as consultas do repositório sem PostgreSQL.
+public class AdvertisementRepositoryTests
+{
+  private readonly string _dbName = Guid.NewGuid().ToString();
+
+  private AppDbContext NewContext() =>
+    new(new DbContextOptionsBuilder<AppDbContext>().UseInMemoryDatabase(_dbName).Options);
+
+  private async Task Seed(params Advertisement[] advertisements)
+  {
+    var owner = TestData.User();
+    await using var seed = NewContext();
+    seed.Users.Add(owner);
+    foreach (var advertisement in advertisements)
+    {
+      TestData.SetPrivate(advertisement, "UserId", owner.Id);
+      seed.Advertisements.Add(advertisement);
+    }
+    await seed.SaveChangesAsync();
+  }
+
+  [Fact]
+  public async Task SearchAvailableAsync_NaoTrazEncerradosNemEsgotados()
+  {
+    var available = TestData.Advertisement(quantity: 2);
+    var closed = TestData.Advertisement();
+    closed.CloseAdvertisement();
+    var soldOut = TestData.Advertisement(quantity: 1);
+    soldOut.AddDelivered(1);
+    await Seed(available, closed, soldOut);
+
+    await using var context = NewContext();
+    var result = await new AdvertisementRepository(context).SearchAvailableAsync(null, null);
+
+    var found = Assert.Single(result);
+    Assert.Equal(available.Id, found.Id);
+    Assert.Equal("Maria", found.User!.Name); // o dono vem junto (Include)
+  }
+
+  [Fact]
+  public async Task SearchAvailableAsync_FiltraPorCategoriaEPalavraChave()
+  {
+    var chair = TestData.Advertisement(); // categoria Lazer, item "cadeira de rodas"
+    var other = new Advertisement("Kit de higiene", "Sabonetes", CampaignCategory.Higiene, "kits", 3, ReceiveOption.Entrega, Guid.NewGuid(), null);
+    await Seed(chair, other);
+
+    await using var context = NewContext();
+    var repository = new AdvertisementRepository(context);
+
+    Assert.Equal(other.Id, Assert.Single(await repository.SearchAvailableAsync(CampaignCategory.Higiene, null)).Id);
+    Assert.Equal(chair.Id, Assert.Single(await repository.SearchAvailableAsync(null, "RODAS")).Id);
+  }
+
+  [Fact]
+  public async Task AddAsync_E_UpdateAsync_GravamNoBanco()
+  {
+    var owner = TestData.User();
+    await using (var seed = NewContext())
+    {
+      seed.Users.Add(owner);
+      await seed.SaveChangesAsync();
+    }
+    var advertisement = TestData.Advertisement(owner.Id);
+
+    await using (var context = NewContext())
+    {
+      var repository = new AdvertisementRepository(context);
+      await repository.AddAsync(advertisement);
+      advertisement.CloseAdvertisement();
+      await repository.UpdateAsync(advertisement);
+    }
+
+    await using var check = NewContext();
+    var repo = new AdvertisementRepository(check);
+    var saved = await repo.GetAdvertisementByIdAsync(advertisement.Id);
+    Assert.False(saved!.IsActive);
+    Assert.Equal("Maria", saved.User!.Name);
+    Assert.Single(await repo.GetAdvertisementByUserIdAsync(owner.Id));
+  }
+}

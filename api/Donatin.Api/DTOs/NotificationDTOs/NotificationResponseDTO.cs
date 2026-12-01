@@ -11,7 +11,8 @@ public class NotificationResponseDTO
   public bool Read { get; set; }
   public DateTime CreatedAt { get; set; }
   // FK
-  public Guid DonationId { get; set; }
+  public Guid? DonationId { get; set; }
+  public Guid? ItemRequestId { get; set; }
 
   public static NotificationResponseDTO FromEntity(Notification n)
   {
@@ -23,6 +24,7 @@ public class NotificationResponseDTO
       Read = n.Read,
       CreatedAt = n.CreatedAt,
       DonationId = n.DonationId,
+      ItemRequestId = n.ItemRequestId,
     };
   }
 }

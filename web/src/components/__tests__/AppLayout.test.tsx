@@ -82,4 +82,11 @@ describe('AppLayout', () => {
     expect(within(screen.getByRole('contentinfo')).getByRole('link', { name: 'Ver instituições' }))
       .toHaveAttribute('href', '/institutions')
   })
+
+  it('menu leva para a lista de anúncios', () => {
+    renderLayout()
+
+    expect(within(screen.getByRole('navigation', { name: 'Principal' })).getByRole('link', { name: 'Anúncios' }))
+      .toHaveAttribute('href', '/advertisements')
+  })
 })

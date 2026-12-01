@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { HandHeart, LogOut, Megaphone, PlusCircle, UserCircle2 } from 'lucide-react'
+import { Gift, HandHeart, LogOut, Megaphone, PlusCircle, ShoppingCartIcon, UserCircle2 } from 'lucide-react'
 import { useAuth } from '../auth/AuthContext'
 import { useDismiss } from '../lib/useDismiss'
 import { Avatar } from './Avatar'
@@ -21,7 +21,10 @@ export function UserMenu() {
     { to: '/profile', label: 'Conta', icon: UserCircle2 },
     { to: '/my-donations?tab=donated', label: 'Minhas doações', icon: HandHeart },
     { to: '/my-donations?tab=received', label: 'Minhas campanhas', icon: Megaphone },
+    { to: '/my-advertisements', label: 'Meus pedidos', icon: ShoppingCartIcon },
+    { to: '/my-advertisements?tab=received', label: 'Meus anúncios', icon: Gift },
     { to: '/create-campaign', label: 'Criar campanha', icon: PlusCircle },
+    { to: '/create-advertisement', label: 'Criar anúncio', icon: PlusCircle },
   ]
 
   return (

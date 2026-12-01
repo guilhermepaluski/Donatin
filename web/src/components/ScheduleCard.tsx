@@ -11,7 +11,7 @@ export interface ScheduleActionHandlers {
 }
 
 interface Props {
-  schedule: Schedule
+  schedule: Pick<Schedule, 'id' | 'scheduleDate' | 'status' | 'cancellationReason'> // também usado nos pedidos de anúncio
   view: 'donor' | 'owner'
   donationPending: boolean
   busy?: boolean

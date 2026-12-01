@@ -38,7 +38,23 @@ public class AppDbContextModelTests
     Assert.True(HasUniqueIndexOn<Schedule>(nameof(Schedule.DonationId)));
   }
 
+  [Fact]
+  public void Schedule_UmAgendamentoPorPedidoDeAnuncio()
+  {
+    Assert.True(HasUniqueIndexOn<Schedule>(nameof(Schedule.ItemRequestId)));
+  }
+
+  [Fact]
+  public void Advertisement_QuantidadeEntregueTemControleDeConcorrencia()
+  {
+    Assert.True(Entity<Advertisement>().FindProperty(nameof(Advertisement.DeliveredAmount))!.IsConcurrencyToken);
+  }
+
   [Theory]
+  [InlineData(typeof(Advertisement), nameof(Advertisement.Category))]
+  [InlineData(typeof(Advertisement), nameof(Advertisement.ReceiveOption))]
+  [InlineData(typeof(ItemRequest), nameof(ItemRequest.Status))]
+  [InlineData(typeof(ItemRequest), nameof(ItemRequest.DonationMethod))]
   [InlineData(typeof(Campaign), nameof(Campaign.Category))]
   [InlineData(typeof(Campaign), nameof(Campaign.ReceiveOption))]
   [InlineData(typeof(Donation), nameof(Donation.Status))]

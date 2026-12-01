@@ -16,6 +16,11 @@ import ProfilePage from './pages/ProfilePage'
 import HowItWorksPage from './pages/HowItWorksPage'
 import PrivacyPage from './pages/PrivacyPage'
 import TermsPage from './pages/TermsPage'
+import AdvertisementsPage from './pages/AdvertisementsPage'
+import AdvertisementDetailsPage from './pages/AdvertisementDetailsPage'
+import CreateAdvertisementPage, { EditAdvertisementPage } from './pages/CreateAdvertisementPage'
+import RequestItemPage from './pages/RequestItemPage'
+import MyAdvertisementsPage from './pages/MyAdvertisementsPage'
 import { GuestRoute, ProtectedRoute } from './components/ProtectedRoute'
 
 export default function App() {
@@ -34,6 +39,8 @@ export default function App() {
             <Route path="/" element={<HomePage />} />
             <Route path="/campaigns" element={<CampaignsPage />} />
             <Route path="/campaigns/:id" element={<CampaignDetailsPage />} />
+            <Route path="/advertisements" element={<AdvertisementsPage />} />
+            <Route path="/advertisements/:id" element={<AdvertisementDetailsPage />} />
             <Route path="/institutions" element={<InstitutionsPage />} />
             <Route path="/users/:id" element={<ProfilePage />} />
             <Route path="/how-it-works" element={<HowItWorksPage />} />
@@ -46,6 +53,10 @@ export default function App() {
               <Route path="/campaigns/:id/donate" element={<DonatePage />} />
               <Route path="/donations/:id/edit" element={<EditDonationPage />} />
               <Route path="/my-donations" element={<MyCampaignsAndDonationsPage />} />
+              <Route path="/create-advertisement" element={<CreateAdvertisementPage />} />
+              <Route path="/advertisements/:id/edit" element={<EditAdvertisementPage />} />
+              <Route path="/advertisements/:id/request" element={<RequestItemPage />} />
+              <Route path="/my-advertisements" element={<MyAdvertisementsPage />} />
               <Route path="/profile" element={<ProfilePage />} />
             </Route>
           </Route>

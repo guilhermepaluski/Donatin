@@ -14,11 +14,13 @@ public class ScheduleRepository : IScheduleRepository
     _context = context;
   }
 
-  // method to load everything the DTO needs (doação, doador, campanha e dono)
+  // method to load everything the DTO needs (doação, doador, campanha e dono — ou o pedido, quem pediu, o anúncio e o dono)
   private IQueryable<Schedule> WithDetails() =>
     _context.Schedules
       .Include(s => s.Donation).ThenInclude(d => d!.User)
-      .Include(s => s.Donation).ThenInclude(d => d!.Campaign).ThenInclude(c => c!.User);
+      .Include(s => s.Donation).ThenInclude(d => d!.Campaign).ThenInclude(c => c!.User)
+      .Include(s => s.ItemRequest).ThenInclude(r => r!.User)
+      .Include(s => s.ItemRequest).ThenInclude(r => r!.Advertisement).ThenInclude(a => a!.User);
 
 
   public async Task<Schedule?> GetScheduleByIdAsync(Guid id) =>
@@ -29,7 +31,7 @@ public class ScheduleRepository : IScheduleRepository
 
   public async Task<IEnumerable<Schedule>> GetScheduleByParticipantAsync(Guid userId) =>
     await WithDetails()
-      .Where(s => s.Donation!.UserId == userId || s.Donation.Campaign!.UserId == userId)
+      .Where(s => s.DonationId != null && (s.Donation!.UserId == userId || s.Donation.Campaign!.UserId == userId))
       .OrderBy(s => s.ScheduleDate)
       .ToListAsync();
 

@@ -10,23 +10,33 @@ public class Schedule
   public string? CancellationReason { get; private set; }
   public DateTime CreatedAt { get; private set; }
 
-  // FK Donation (RN05)
-  public Guid DonationId { get; private set; }
+  // o agendamento é de uma doação OU de um pedido de anúncio (só um dos dois vem preenchido) — RN05
+  public Guid? DonationId { get; private set; }
   public Donation? Donation { get; private set; }
+  public Guid? ItemRequestId { get; private set; }
+  public ItemRequest? ItemRequest { get; private set; }
 
   private Schedule() { }
 
-  // constructor
-  public Schedule(Guid donationId, DateTime scheduleDate)
+  private Schedule(DateTime scheduleDate)
   {
     OnlyFutureSchedules(scheduleDate);
 
     Id = Guid.NewGuid();
-    DonationId = donationId;
     ScheduleDate = scheduleDate.ToUniversalTime();
     Status = ScheduleStatus.Confirmado;
     CreatedAt = DateTime.UtcNow;
   }
+
+  // agendamento de uma doação
+  public Schedule(Guid donationId, DateTime scheduleDate) : this(scheduleDate)
+  {
+    DonationId = donationId;
+  }
+
+  // agendamento da retirada/entrega de um pedido de anúncio
+  public static Schedule ForItemRequest(Guid itemRequestId, DateTime scheduleDate) =>
+    new(scheduleDate) { ItemRequestId = itemRequestId };
 
   public void Reschedule(DateTime newDate)
   {
@@ -48,12 +58,13 @@ public class Schedule
     CancellationReason = string.IsNullOrWhiteSpace(reason) ? null : reason.Trim();
   }
 
-  public void RefuseWithDonation()
+  // quando a doação (ou o pedido) é cancelada, a data marcada deixa de valer
+  public void RefuseWithDonation(string reason = "Doação cancelada.")
   {
     if (Status == ScheduleStatus.Confirmado)
     {
       Status = ScheduleStatus.Recusado;
-      CancellationReason = "Doação cancelada.";
+      CancellationReason = reason;
     }
   }
 

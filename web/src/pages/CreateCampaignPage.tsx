@@ -3,7 +3,7 @@ import { useForm, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { CalendarDays, Hash, ImageIcon, MapPin, Package, Target, Type } from 'lucide-react'
+import { CalendarDays, Hash, MapPin, Package, Target, Type } from 'lucide-react'
 import { Button } from '../components/PillButton'
 import { TextField } from '../components/TextField'
 import { CATEGORIES, RECEIVE_LABELS } from '../lib/campaignsEnums'
@@ -13,6 +13,7 @@ import { useAuth } from '../auth/AuthContext'
 import { digits, maskCep, maskUf } from '../lib/masks'
 import type { Campaign, CampaignRequest, ReceiveOption } from '../types'
 import { Field, box } from '../components/FieldBox'
+import { ImagePicker } from '../components/ImagePicker'
 
 const required = (msg: string) => z.string().trim().min(1, msg)
 const today = () => new Date().toLocaleDateString('sv-SE')
@@ -93,7 +94,6 @@ export default function CreateCampaignPage({ campaign }: { campaign?: Campaign }
   const id = campaign?.id
   const [formError, setFormError] = useState('')
   const [uploading, setUploading] = useState(false)
-  const [imageError, setImageError] = useState('')
   const { register, handleSubmit, control, setValue, setError, formState: { errors, isSubmitting, isSubmitted } } =
     useForm<CampaignForm>({
       resolver: zodResolver(schema),
@@ -107,27 +107,6 @@ export default function CreateCampaignPage({ campaign }: { campaign?: Campaign }
   const receiveOption = useWatch({ control, name: 'receiveOption' })
   const imageUrl = useWatch({ control, name: 'imageUrl' })
   const needsAddress = receiveOption !== 'Coleta'
-
-  // envia a imagem escolhida para a API (Azure Blob Storage) e guarda a URL devolvida no formulário
-  async function onImageChange(e: React.ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0]
-    if (!file)
-      return
-
-    setImageError('')
-    setUploading(true)
-    try {
-      const form = new FormData()
-      form.append('file', file)
-      const { url } = await api<{ url: string }>('/uploads/image', { method: 'POST', body: form })
-      setValue('imageUrl', url)
-    } catch (err) {
-      setValue('imageUrl', '')
-      setImageError(err instanceof ApiError ? err.message : 'Não foi possível enviar a imagem.')
-    } finally {
-      setUploading(false)
-    }
-  }
 
   const onSubmit = handleSubmit(async v => {
     setFormError('')
@@ -214,52 +193,12 @@ export default function CreateCampaignPage({ campaign }: { campaign?: Campaign }
             </div>
 
             {/* Lado direito: a própria moldura é o botão de escolher a imagem */}
-            <div className="flex w-full flex-1 flex-col gap-2">
-              {/* <label htmlFor="image">: clicar na moldura abre o seletor de arquivos do input escondido.
-                  A moldura ocupa a altura que sobra ao lado dos campos (flex-1) e a imagem fica "por cima"
-                  (absolute), então nunca estica a moldura */}
-              <label
-                htmlFor="image"
-                className={`group relative flex min-h-40 w-full flex-1 items-center justify-center overflow-hidden rounded-xl border border-dashed bg-neutral-50 transition focus-within:ring-2 focus-within:ring-primary ${
-                  imageError ? 'border-red-500' : 'border-neutral-300 hover:border-primary'
-                } ${uploading ? 'cursor-wait' : 'cursor-pointer'}`}
-              >
-                {/^https?:\/\/\S+$/i.test(imageUrl.trim()) ? (
-                  <>
-                    <img
-                      key={imageUrl}
-                      src={imageUrl.trim()}
-                      alt="Prévia da capa"
-                      className="absolute inset-0 size-full object-cover"
-                      onError={e => (e.currentTarget.style.display = 'none')}
-                    />
-                    <span className="absolute bottom-3 rounded-full bg-black/60 px-3 py-1 text-sm text-white opacity-0 transition group-hover:opacity-100">
-                      Trocar imagem
-                    </span>
-                  </>
-                ) : (
-                  <span className="flex flex-col items-center gap-2 p-6 text-center text-neutral-400 group-hover:text-primary">
-                    <ImageIcon size={32} aria-hidden />
-                    <span className="text-sm">{uploading ? 'Enviando imagem...' : 'Clique para escolher a imagem da capa (opcional)'}</span>
-                  </span>
-                )}
-
-                {/* input de arquivo escondido visualmente (sr-only), mas ainda acessível por teclado e leitor de tela */}
-                <input
-                  id="image"
-                  type="file"
-                  accept="image/jpeg,image/png,image/webp"
-                  aria-label="Imagem da capa (opcional)"
-                  className="sr-only"
-                  disabled={uploading}
-                  onChange={onImageChange}
-                />
-              </label>
-
-              {imageError || errors.imageUrl?.message
-                ? <p role="alert" className="text-sm text-red-600">{imageError || errors.imageUrl?.message}</p>
-                : <p className="text-sm text-neutral-500">{uploading ? 'Enviando imagem...' : 'JPG, PNG ou WEBP, até 5 MB.'}</p>}
-            </div>
+            <ImagePicker
+              imageUrl={imageUrl}
+              onChange={url => setValue('imageUrl', url)}
+              onUploadingChange={setUploading}
+              error={errors.imageUrl?.message}
+            />
           </div>
         </section>
 

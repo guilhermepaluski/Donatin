@@ -14,6 +14,8 @@ public class AppDbContext : DbContext
     public DbSet<Donation> Donations => Set<Donation>();
     public DbSet<Schedule> Schedules => Set<Schedule>();
     public DbSet<Notification> Notifications => Set<Notification>();
+    public DbSet<Advertisement> Advertisements => Set<Advertisement>();
+    public DbSet<ItemRequest> ItemRequests => Set<ItemRequest>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -86,7 +88,13 @@ public class AppDbContext : DbContext
                     .HasForeignKey<Schedule>(s => s.DonationId)
                     .OnDelete(DeleteBehavior.Restrict);
 
+            entity.HasOne(s => s.ItemRequest)
+                    .WithOne(r => r.Schedule)
+                    .HasForeignKey<Schedule>(s => s.ItemRequestId)
+                    .OnDelete(DeleteBehavior.Restrict);
+
             entity.HasIndex(s => s.DonationId).IsUnique(); // RN05
+            entity.HasIndex(s => s.ItemRequestId).IsUnique(); // um agendamento por pedido
         });
 
         // modelBuilder de Notification
@@ -106,7 +114,48 @@ public class AppDbContext : DbContext
                   .HasForeignKey(n => n.DonationId) // FK DonationId
                   .OnDelete(DeleteBehavior.Cascade);
 
+            entity.HasOne(n => n.ItemRequest)
+                  .WithMany()
+                  .HasForeignKey(n => n.ItemRequestId) // FK ItemRequestId
+                  .OnDelete(DeleteBehavior.Cascade);
+
             entity.HasIndex(n => new { n.UserId, n.CreatedAt });
+        });
+
+        // modelBuilder de Advertisement (anúncio)
+        modelBuilder.Entity<Advertisement>(entity =>
+        {
+            entity.HasKey(l => l.Id);
+            entity.Property(l => l.Title).IsRequired().HasMaxLength(100);
+            entity.Property(l => l.Description).IsRequired().HasMaxLength(2000);
+            entity.Property(l => l.Category).IsRequired().HasConversion<string>();
+            entity.Property(l => l.Item).IsRequired().HasMaxLength(50);
+            entity.Property(l => l.DeliveredAmount).IsConcurrencyToken(); // just for confirmations at the same time
+            entity.Property(l => l.ReceiveOption).IsRequired().HasConversion<string>();
+
+            entity.HasOne(l => l.User)
+                  .WithMany()
+                  .HasForeignKey(l => l.UserId) // FK
+                  .OnDelete(DeleteBehavior.Restrict); // restrict é para anonimizar, ao invés de excluir do banco
+        });
+
+        // modelBuilder de ItemRequest (pedido de um item anunciado)
+        modelBuilder.Entity<ItemRequest>(entity =>
+        {
+            entity.HasKey(r => r.Id);
+            entity.Property(r => r.Notes).HasMaxLength(400);
+            entity.Property(r => r.Status).HasConversion<string>().HasMaxLength(20);
+            entity.Property(r => r.DonationMethod).HasConversion<string>().HasMaxLength(7);
+
+            entity.HasOne(r => r.User)
+                  .WithMany()
+                  .HasForeignKey(r => r.UserId) // FK
+                  .OnDelete(DeleteBehavior.Restrict);
+
+            entity.HasOne(r => r.Advertisement)
+                  .WithMany()
+                  .HasForeignKey(r => r.AdvertisementId) // FK
+                  .OnDelete(DeleteBehavior.Restrict);
         });
     }
 }

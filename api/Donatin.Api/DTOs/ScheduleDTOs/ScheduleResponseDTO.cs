@@ -12,18 +12,26 @@ public class ScheduleResponseDTO
   public DateTime CreatedAt { get; set; }
   public string ViewerRole { get; set; } = string.Empty;
 
-  public Guid DonationId { get; set; }
+  public Guid? DonationId { get; set; }
   public DonationMethod DonationMethod { get; set; }
   public DonationStatus DonationStatus { get; set; }
   public decimal Quantity { get; set; }
   public string? DonorName { get; set; }
   
-  public Guid CampaignId { get; set; }
+  public Guid? CampaignId { get; set; }
   public string? CampaignTitle { get; set; }
   public string? CampaignOwnerName { get; set; }
 
+  // quando o agendamento é de um pedido de anúncio
+  public Guid? ItemRequestId { get; set; }
+  public Guid? AdvertisementId { get; set; }
+  public string? AdvertisementTitle { get; set; }
+
   public static ScheduleResponseDTO FromEntity(Schedule s, Guid viewerId)
   {
+    if (s.ItemRequest is { } request)
+      return FromItemRequest(s, request, viewerId);
+
     var donation = s.Donation!;
     var campaign = donation.Campaign;
     var isDonor = donation.UserId == viewerId;
@@ -48,4 +56,23 @@ public class ScheduleResponseDTO
       CampaignOwnerName = campaign?.User?.Name
     };
   }
+
+  // no pedido, quem pediu propõe a data (como o doador) e o dono do anúncio pode recusar
+  private static ScheduleResponseDTO FromItemRequest(Schedule s, ItemRequest request, Guid viewerId) => new()
+  {
+    Id = s.Id,
+    ScheduleDate = s.ScheduleDate,
+    Status = s.Status,
+    CancellationReason = s.CancellationReason,
+    CreatedAt = s.CreatedAt,
+    ViewerRole = request.UserId == viewerId ? "Requester" : "Owner",
+
+    ItemRequestId = request.Id,
+    DonationMethod = request.DonationMethod,
+    DonationStatus = request.Status,
+    Quantity = request.Quantity,
+    DonorName = request.User?.Name,
+    AdvertisementId = request.AdvertisementId,
+    AdvertisementTitle = request.Advertisement?.Title
+  };
 }

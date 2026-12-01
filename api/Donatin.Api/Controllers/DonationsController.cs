@@ -41,16 +41,6 @@ public class DonationsController : ControllerBase
   }
 
 
-
-  // a campanha define o método; só quando ela aceita os dois o doador escolhe (null = não escolheu)
-  private static DonationMethod? ResolveMethod(ReceiveOption receiveOption, DonationMethod? chosen) => receiveOption switch
-  {
-    ReceiveOption.Entrega => DonationMethod.Entrega,
-    ReceiveOption.Coleta => DonationMethod.Coleta,
-    ReceiveOption.ColetaOuEntrega => chosen,
-    _ => throw new ArgumentOutOfRangeException(nameof(receiveOption))
-  };
-
   [HttpGet("mine")] // GET histórico do doador (RF24)
   public async Task<ActionResult<IEnumerable<DonationResponseDTO>>> GetMine()
   {
@@ -116,7 +106,7 @@ public class DonationsController : ControllerBase
     if (campaign.UserId == userId)
       return BadRequest(new { message = "Você não pode doar para a sua própria campanha." });
 
-    if (ResolveMethod(campaign.ReceiveOption, dto.DonationMethod) is not { } method)
+    if (campaign.ReceiveOption.ResolveMethod(dto.DonationMethod) is not { } method)
       return BadRequest(new { message = "Selecione o método da doação: Coleta ou Entrega." });
 
     if (dto.IsAnonymous && method == DonationMethod.Coleta)
@@ -169,7 +159,7 @@ public class DonationsController : ControllerBase
     if (!campaign.IsActive || campaign.HasExpired)
       return BadRequest(new { message = "Esta campanha não está mais recebendo doações." });
 
-    if (ResolveMethod(campaign.ReceiveOption, dto.DonationMethod) is not { } method)
+    if (campaign.ReceiveOption.ResolveMethod(dto.DonationMethod) is not { } method)
       return BadRequest(new { message = "Selecione o método da doação: Coleta ou Entrega." });
 
     try
