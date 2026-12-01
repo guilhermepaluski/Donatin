@@ -1,14 +1,23 @@
 # Donatin
 
-> Plataforma web que conecta quem quer doar a quem precisa: instituições e pessoas criam campanhas, doadores contribuem e o recebimento é confirmado de forma rastreável.
+> Plataforma web que conecta quem quer doar a quem precisa: pessoas e instituições criam campanhas, quem tem itens sobrando publica anúncios, e cada entrega é agendada e confirmada de forma rastreável.
 
 ![.NET](https://img.shields.io/badge/.NET-10-512BD4?logo=dotnet&logoColor=white)
+![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-15-4169E1?logo=postgresql&logoColor=white)
+![Azure](https://img.shields.io/badge/Azure-App%20Service-0078D4?logo=microsoftazure&logoColor=white)
 ![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)
 
-Projeto de conclusão de curso (TCC / Portfólio) de Engenharia de Software da **Católica SC**, na linha **Web Apps**. O foco atual é uma aplicação web consumindo a API em .NET; o aplicativo mobile (Flutter) fica como evolução posterior.
+Projeto de conclusão de curso (TCC / Portfólio) de Engenharia de Software da **Católica SC**, na linha **Web Apps**.
 
 **Autor:** Guilherme Mafra Paluski
+
+| O quê | Onde |
+|---|---|
+| Aplicação | https://donatin-d0hsc7hkbvg8eyh7.brazilsouth-01.azurewebsites.net/ |
+| API | https://donatin-api-ehdvhbd5gzh8eza5.brazilsouth-01.azurewebsites.net/api |
+| Documentação (Wiki) | https://github.com/guilhermepaluski/Donatin/wiki |
+| Análise estática | [SonarCloud](https://sonarcloud.io/project/overview?id=guilhermepaluski_Donatin) |
 
 ---
 
@@ -22,7 +31,12 @@ Uma pesquisa de campo (16 respostas) indicou que 87,5% já tiveram vontade de do
 
 ### A solução
 
-O Donatin centraliza o processo: instituições publicam **campanhas** com meta e prazo, doadores registram **doações** para elas e o receptor **confirma o recebimento**, atualizando o progresso da campanha. Está previsto o agendamento de entrega/coleta, que é o diferencial frente aos concorrentes analisados (Givee, Doação do Bem, Solidarizando e Geev), nenhum dos quais oferece logística estruturada de objetos físicos.
+O Donatin centraliza o processo em dois caminhos:
+
+- **Campanhas** — quem precisa publica o que precisa, a meta e o prazo; o doador registra uma **doação** com **agendamento** de entrega ou coleta, e quem recebe **confirma o recebimento**, atualizando o progresso da campanha.
+- **Anúncios** — quem tem um item sobrando publica um anúncio; quem precisa **pede o item** e agenda a retirada ou a entrega. O pedido só é concluído com **duas confirmações**: o dono marca como entregue e quem pediu confirma o recebimento.
+
+O agendamento estruturado de entrega/coleta é o diferencial frente aos concorrentes analisados (Givee, Doação do Bem, Solidarizando e Geev), nenhum dos quais oferece logística estruturada de objetos físicos.
 
 ### Público-alvo e lançamento
 
@@ -32,20 +46,20 @@ O Donatin centraliza o processo: instituições publicam **campanhas** com meta 
 
 ---
 
-## Status atual
+## Funcionalidades
 
-| Módulo | Estado |
+| Área | O que já funciona |
 |---|---|
-| Autenticação (cadastro, login, JWT) | Implementado |
-| Campanhas (CRUD, busca por categoria e palavra-chave, encerramento) | Implementado |
-| Doações (registrar, histórico, confirmar recebimento, cancelar) | Implementado |
-| Perfil do usuário (`/users/me`) | Em andamento |
-| Frontend web | Em andamento |
-| Deploy em nuvem | Planejado |
-| Agendamento de entrega/coleta | Planejado |
-| Upload de imagens | Planejado |
-| Notificações, denúncias, geolocalização | Planejado (evolução) |
-| App mobile (Flutter) | Protótipo de telas; evolução posterior |
+| Conta | Cadastro (pessoa ou instituição com CNPJ), login com JWT, **recuperação de senha por e-mail**, edição de perfil e foto, perfil público |
+| Campanhas | Criar, editar e encerrar; busca por categoria e palavra-chave; imagem de capa; "Ver no mapa" do local de entrega |
+| Doações | Doar (entrega ou coleta, anônima ou identificada), editar e cancelar enquanto pendente, confirmação de recebimento pelo dono da campanha |
+| Anúncios de itens | Anunciar, editar e encerrar; buscar; pedir o item; confirmação em duas etapas (dono e quem pediu) |
+| Agendamento | Data sugerida na doação ou no pedido; o receptor pode pedir outra data e o doador reagenda |
+| Instituições | Lista com busca por nome, cidade ou bairro e link para o Google Maps |
+| Notificações | Sininho com as mudanças de cada doação, pedido e agendamento |
+| Impacto | Painel "Seu impacto" e números da plataforma na página inicial |
+
+Requisitos, casos de uso e o que ficou como trabalho futuro estão na [Wiki](https://github.com/guilhermepaluski/Donatin/wiki/Requisitos).
 
 ---
 
@@ -53,67 +67,31 @@ O Donatin centraliza o processo: instituições publicam **campanhas** com meta 
 
 | Camada | Tecnologia |
 |---|---|
+| Frontend | React 19 + TypeScript, Vite, Tailwind CSS, React Router, React Hook Form + Zod |
 | Backend | ASP.NET Core (.NET 10), Entity Framework Core, Npgsql |
-| Banco de dados | PostgreSQL 15 |
+| Banco de dados | PostgreSQL (Azure Database for PostgreSQL – Flexible Server) |
 | Autenticação | JWT Bearer, senhas com BCrypt |
-| Infraestrutura | Docker e Docker Compose |
-| Frontend | Web (em desenvolvimento, consumindo esta API) |
-| Mobile (evolução) | Flutter |
+| Imagens | Azure Blob Storage (upload pela API) |
+| E-mail | SMTP do Gmail (recuperação de senha) |
+| Testes | xUnit + Moq + coverlet (back) · Vitest + Testing Library (front) |
+| CI/CD | GitHub Actions → Azure App Service |
+| Qualidade | SonarCloud |
+| Monitoramento | Azure Application Insights |
 
-A API segue **Clean Architecture** em três projetos, com **modelo de domínio rico** (validações e transições de estado dentro das entidades):
+A API segue uma **arquitetura em camadas** inspirada em Clean Architecture, com **modelo de domínio rico** (validações e transições de estado dentro das entidades):
 
 ```mermaid
 flowchart LR
-    W["Frontend Web<br/>(em desenvolvimento)"] -->|HTTP + JWT| A["Donatin.Api<br/>Controllers e DTOs"]
+    W["Frontend Web<br/>(React)"] -->|HTTP + JWT| A["Donatin.Api<br/>Controllers e DTOs"]
     A --> D["Donatin.Domain<br/>Entidades, regras e interfaces"]
     A --> I["Donatin.Infrastructure<br/>EF Core, repositórios, serviços"]
     I --> D
     I --> P[("PostgreSQL")]
+    I --> B[("Azure Blob Storage")]
+    I --> G["Gmail (SMTP)"]
 ```
 
-### Modelo de dados
-
-```mermaid
-erDiagram
-    USERS ||--o{ CAMPAIGNS : cria
-    USERS ||--o{ DONATIONS : realiza
-    CAMPAIGNS ||--o{ DONATIONS : recebe
-
-    USERS {
-        uuid Id PK
-        string Name
-        string CpfCnpj
-        date BirthDate
-        string Phone
-        string Email
-        string PasswordHash
-        datetime CreatedAt
-    }
-    CAMPAIGNS {
-        uuid Id PK
-        uuid UserId FK
-        string Title
-        string Description
-        string Category
-        string Product
-        decimal GoalAmount
-        decimal CurrentAmount
-        string ReceiveOption
-        bool IsActive
-        datetime ConclusionDate
-    }
-    DONATIONS {
-        uuid Id PK
-        uuid UserId FK
-        uuid CampaignId FK
-        decimal Quantity
-        string Notes
-        string Status
-        datetime DonatedAt
-    }
-```
-
-O cadastro de usuário também guarda o endereço completo (CEP, rua, bairro, número, complemento, cidade e UF), omitido no diagrama por brevidade.
+Diagramas C4, modelo de dados e decisões técnicas: [Arquitetura](https://github.com/guilhermepaluski/Donatin/wiki/Arquitetura) e [Decisões Técnicas](https://github.com/guilhermepaluski/Donatin/wiki/Decisoes-Tecnicas).
 
 ---
 
@@ -121,6 +99,7 @@ O cadastro de usuário também guarda o endereço completo (CEP, rua, bairro, n�
 
 ### Pré-requisitos
 
+- [Node.js 24](https://nodejs.org/) (front-end)
 - [Docker](https://www.docker.com/) com Docker Compose (para o modo Docker)
 - [.NET 10 SDK](https://dotnet.microsoft.com/download) e um PostgreSQL 15+ local (apenas para o modo `dotnet run`)
 
@@ -151,7 +130,14 @@ DOCKER_POSTGRES_PASSWORD=escolha_uma_senha
 ```dotenv
 Jwt__Secret=uma_chave_aleatoria_com_pelo_menos_32_caracteres
 ConnectionStrings__DonatinDb=Host=localhost;Port=5432;Database=donatin_db;Username=SEU_USUARIO;Password=SUA_SENHA
+# opcional: upload de imagens
+Storage__ConnectionString=cadeia_de_conexao_da_conta_de_armazenamento
+# opcional: recuperação de senha (conta do Gmail com "senha de app")
+Email__User=conta@gmail.com
+Email__Password=senha_de_app_de_16_letras
 ```
+
+Sem as variáveis opcionais a API sobe normalmente: só o upload de imagens ou o envio do e-mail de recuperação falham.
 
 Observações importantes:
 
@@ -196,60 +182,59 @@ A porta está definida em `Properties/launchSettings.json`. As migrations també
 
 > Os dois modos usam **bancos distintos** (o local e o do container), então usuários e campanhas criados em um não aparecem no outro.
 
-### Testando a API
+### Front-end
 
-Use o Postman ou o arquivo `api/Donatin.Api/Donatin.Api.http`. Um fluxo completo de teste precisa de **duas contas**, pois ninguém pode doar para a própria campanha:
+```bash
+cd web
+npm install
+npm run dev
+```
 
-1. Cadastre e faça login com a conta A (dona) e a conta B (doadora) em `/api/auth`.
-2. Com o token da A, crie uma campanha em `POST /api/campaigns`.
-3. Com o token da B, doe em `POST /api/donations` (o corpo leva `campaignId`, `quantity` e `notes`).
-4. Com o token da A, confirme em `POST /api/donations/{id}/confirm`.
-5. Consulte `GET /api/campaigns/{id}` e veja o `currentAmount` atualizado.
+O front abre em `http://localhost:5173` e chama a API em `http://localhost:5034/api`. Se a API estiver no Docker, rode com `VITE_API_URL=http://localhost:5080/api npm run dev`.
 
-Rotas autenticadas exigem o header `Authorization: Bearer <token>`.
+### Testes e cobertura
+
+```bash
+dotnet test api/Donatin.sln
+```
+
+```bash
+cd web && npm run coverage
+```
+
+Detalhes da estratégia de testes, do TDD e do SonarCloud: [Qualidade e Testes](https://github.com/guilhermepaluski/Donatin/wiki/Qualidade-e-Testes).
 
 ---
 
 ## API
 
-| Método | Rota | Auth | Descrição |
-|---|---|---|---|
-| POST | `/api/auth/register` | Não | Cria conta e retorna o JWT |
-| POST | `/api/auth/login` | Não | Autentica e retorna o JWT |
-| GET | `/api/campaigns` | Não | Lista campanhas ativas (`?category=&keyword=`) |
-| GET | `/api/campaigns/{id}` | Não | Detalhe da campanha |
-| GET | `/api/campaigns/user/{userId}` | Não | Campanhas de um usuário |
-| POST | `/api/campaigns` | Sim | Cria campanha |
-| PUT | `/api/campaigns/{id}` | Sim (dono) | Atualiza a campanha (substituição completa) |
-| DELETE | `/api/campaigns/{id}` | Sim (dono) | Encerra a campanha (soft delete) |
-| POST | `/api/donations` | Sim | Registra uma doação para uma campanha |
-| GET | `/api/donations/mine` | Sim | Histórico de doações do usuário |
-| GET | `/api/donations/campaign/{campaignId}` | Sim (dono da campanha) | Doações recebidas por uma campanha |
-| GET | `/api/donations/{id}` | Sim (doador ou dono da campanha) | Detalhe da doação |
-| POST | `/api/donations/{id}/confirm` | Sim (dono da campanha) | Confirma o recebimento |
-| POST | `/api/donations/{id}/cancel` | Sim (doador ou dono da campanha) | Cancela uma doação pendente |
+A tabela completa de endpoints, com quem pode chamar cada um, está em [Fluxos de Negócio › Tabela de endpoints](https://github.com/guilhermepaluski/Donatin/wiki/Fluxos-de-Negocio#tabela-de-endpoints). Em resumo:
 
-### Regras de negócio das doações
+| Recurso | Rotas principais |
+|---|---|
+| Autenticação | `/api/auth/register`, `/api/auth/login`, `/api/auth/forgot-password`, `/api/auth/reset-password` |
+| Usuários e instituições | `/api/users/me`, `/api/users/{id}/public`, `/api/institutions` |
+| Campanhas e doações | `/api/campaigns`, `/api/donations` |
+| Anúncios e pedidos | `/api/advertisements`, `/api/item-requests` |
+| Agendamentos | `/api/schedules` |
+| Notificações e impacto | `/api/notifications`, `/api/impact` |
+| Imagens | `/api/uploads/image` |
 
-- Toda doação nasce como **Pendente**.
-- Só o **dono da campanha** confirma o recebimento; nesse momento a doação vira **Concluída** e o progresso da campanha é atualizado, na mesma transação.
-- Uma doação **Concluída** ou **Cancelada** não pode mais mudar de estado.
-- Não é possível doar para a própria campanha, nem para campanhas encerradas ou expiradas.
+Rotas autenticadas exigem o header `Authorization: Bearer <token>`.
 
 ---
 
 ## Decisões de projeto
 
-Desvios conscientes em relação ao RFC original:
+Desvios conscientes em relação ao RFC original (detalhes na [Wiki](https://github.com/guilhermepaluski/Donatin/wiki/Decisoes-Tecnicas)):
 
-- **Web primeiro.** O projeto foi reposicionado da linha Mobile para Web Apps, reduzindo o risco de entrega. O Flutter fica como evolução se o prazo permitir.
-- **Doação é uma contribuição a uma campanha**, e não um anúncio avulso do doador como descrito no RFC original.
-- **Sem distinção de tipo de usuário.** Qualquer usuário autenticado pode criar campanhas (RN02 não será implementada).
+- **Web primeiro.** O projeto foi reposicionado da linha Mobile para Web Apps; o Flutter (RNF16) ficou fora do escopo.
+- **Dois caminhos.** Campanha + doação (quem precisa pede) e anúncio + pedido (quem tem oferece), reaproveitando agendamento e notificações.
+- **Sem distinção de tipo de usuário.** Qualquer usuário autenticado pode criar campanhas (RN02 não implementada).
+- **Sem expiração automática em 7 dias (RN06).** Após conversa com o professor, a regra não foi considerada necessária: doações e pedidos pendentes podem ser cancelados pelos envolvidos a qualquer momento.
 - **Sem camada de Services.** As regras ficam nas entidades de domínio, e os controllers usam os repositórios diretamente.
-- **Atualização de campanha por `PUT`** (substituição completa), e não por `PATCH`.
-- **Enums gravados como texto**, com nomes sem acentos, para evitar problemas de encoding.
-- **Datas sempre em UTC** na API.
-- **Campanhas encerradas por soft delete**, preservando o histórico.
+- **Imagens no Azure Blob Storage** em vez do Firebase Storage.
+- **Enums gravados como texto**, **datas em UTC** e **encerramento por soft delete**, preservando o histórico.
 
 ---
 
@@ -260,38 +245,37 @@ Donatin/
 ├── api/
 │   ├── Donatin.Api/             # Controllers, DTOs, Program.cs
 │   ├── Donatin.Domain/          # Entidades, enums, interfaces
-│   ├── Donatin.Infrastructure/  # DbContext, migrations, repositórios, serviços
+│   ├── Donatin.Infrastructure/  # DbContext, migrations, repositórios, serviços (JWT, BCrypt, Blob, e-mail)
+│   ├── Donatin.Tests/           # Testes do back-end (xUnit + Moq)
 │   ├── Dockerfile
 │   └── .env.example
-├── app/                         # Protótipo Flutter (evolução futura)
-├── docs/                        # RFC do projeto
+├── web/                         # Front-end React + Vite (páginas, componentes e testes)
+├── docs/
+│   ├── RFC-Donatin-*.md         # Especificação original
+│   └── wiki/                    # Fonte da Wiki do GitHub
+├── .github/workflows/           # Deploy da API, deploy do front e SonarCloud
 ├── docker-compose.yml
 └── .env.example
 ```
 
 ---
 
-## Roadmap
+## Status
 
-- [x] Autenticação com JWT
-- [x] Campanhas
-- [x] Doações com confirmação de recebimento
-- [x] Containerização com Docker Compose
-- [ ] Perfil do usuário (`/users/me`)
-- [ ] Frontend web
-- [ ] Deploy em nuvem
-- [ ] Testes automatizados e CI
-- [ ] Agendamento de entrega e coleta
-- [ ] Upload de imagens
-- [ ] Notificações, denúncias e busca por proximidade
-- [ ] Aplicativo mobile Flutter (futuro)
+| Item | Situação |
+|---|---|
+| Funcionalidades do RFC | ✅ implementadas, exceto o que está em "Trabalho futuro" |
+| Deploy em nuvem pública | ✅ Azure App Service (front e API) + PostgreSQL |
+| Testes com TDD e cobertura | ✅ acima da meta (75% back / 25% front) |
+| CI/CD | ✅ GitHub Actions, sem deploy manual |
+| Análise estática | ✅ SonarCloud com Quality Gate |
+| Monitoramento | ✅ Application Insights |
+| Documentação | ✅ [Wiki](https://github.com/guilhermepaluski/Donatin/wiki) |
+
+**Trabalho futuro:** lembretes automáticos (RF22), denúncias com moderação (RN12), exclusão de conta com anonimização (LGPD), mapa embutido das instituições e reserva de quantidade nos anúncios. Os motivos estão em [Requisitos › Trabalho futuro](https://github.com/guilhermepaluski/Donatin/wiki/Requisitos#trabalho-futuro).
 
 ---
 
-## Documentação
-
-A especificação completa (personas, requisitos funcionais e não funcionais, regras de negócio, benchmark e cronograma) está no RFC em [`docs/`](docs/). Ele está sendo atualizado para refletir o foco web e as decisões acima.
-
 ## Contexto acadêmico
 
-Projeto desenvolvido individualmente na disciplina de Portfólio do curso de Engenharia de Software da Católica SC, seguindo as diretrizes do [The Portfolio Playbook](https://github.com/CatolicaSC-Portfolio/The-Portfolio-Playbook).
+Projeto desenvolvido individualmente na disciplina de Portfólio do curso de Engenharia de Software da Católica SC, seguindo as diretrizes do [The Portfolio Playbook](https://github.com/CatolicaSC-Portfolio/The-Portfolio-Playbook). A especificação completa (personas, requisitos, regras de negócio, benchmark e cronograma) está no RFC em [`docs/`](docs/).
