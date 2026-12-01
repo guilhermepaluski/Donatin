@@ -29,7 +29,7 @@ Requisitos do [RFC](../blob/main/docs/RFC-Donatin-Guilherme_Mafra_Paluski.md) e 
 | RF17 | Definir data e horário | ✅ | `Schedule.ScheduleDate` (só datas futuras) |
 | RF18 | Visualizar agendamentos | ✅ | `GET /schedules/mine` · `MyCampaignsAndDonationsPage` |
 | RF19 | Cancelar agendamento | ✅ | receptor recusa a data (`POST /schedules/{id}/refuse`); cancelar a doação recusa o agendamento |
-| RF20 | Receptor confirma o recebimento | ✅ | campanha: o dono confirma (`POST /donations/{id}/confirm`); anúncio: quem pediu confirma (`POST /item-requests/{id}/confirm`) |
+| RF20 | Receptor confirma o recebimento | ✅ | campanha: o dono confirma (`POST /donations/{id}/confirm`); anúncio: o dono marca como entregue (`POST /item-requests/{id}/deliver`) e depois quem pediu confirma (`POST /item-requests/{id}/confirm`) |
 | RF21 | Notificações sobre agendamentos | ✅ | sininho (`NotificationBell`) · `/notifications` |
 | RF22 | Lembretes relacionados às doações | ⏳ | tipo `Lembrete` existe, envio automático é futuro |
 | RF23 | Contato por link de telefone | ✅ | links `tel:` no perfil e no card da doação |
@@ -64,7 +64,7 @@ Regras adicionais que surgiram na implementação:
 - Campanha **encerrada, expirada ou com a meta atingida** não aceita novas doações (o front mostra o motivo; o back devolve 400).
 - Doação **anônima** só é permitida na modalidade **Entrega** (na coleta o receptor precisa saber quem buscar).
 - O recebimento pode ser confirmado mesmo se a campanha já encerrou/expirou: a doação foi feita dentro do prazo.
-- **Anúncio:** ninguém pede o **próprio item**; anúncio encerrado ou **esgotado** não recebe pedidos; não dá para pedir **mais do que o disponível**; pedido **nunca é anônimo** (o dono precisa saber para quem vai o item). Quando todos os itens são entregues, o anúncio fica esgotado e some da busca.
+- **Anúncio:** ninguém pede o **próprio item**; anúncio encerrado ou **esgotado** não recebe pedidos; não dá para pedir **mais do que o disponível**; pedido **nunca é anônimo** (o dono precisa saber para quem vai o item). O pedido só é **concluído com duas confirmações**: o dono marca como entregue e quem pediu confirma o recebimento. Quando todos os itens são entregues, o anúncio fica esgotado e some da busca.
 
 ## Requisitos Não Funcionais
 

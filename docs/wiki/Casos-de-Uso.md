@@ -121,10 +121,10 @@ flowchart LR
 
 ### UC15 — Anunciar um item (RF05, RF06, RF09, RN03, RN13)
 - **Ator:** Doador
-- **Fluxo principal:** em "Anúncios" clica em "Novo anúncio" → informa título, descrição, categoria, qual é o item, a quantidade disponível e a imagem (opcional) → escolhe como o item chega a quem pedir: **Coleta** (a pessoa busca no endereço informado, que fica público no anúncio), **Entrega** (o dono leva) ou as duas → publica. Nos pedidos recebidos, pode pedir outra data (UC08) e cancelar; pode editar ou encerrar o anúncio enquanto ele está ativo.
+- **Fluxo principal:** em "Anúncios" clica em "Novo anúncio" → informa título, descrição, categoria, qual é o item, a quantidade disponível e a imagem (opcional) → escolhe como o item chega a quem pedir: **Coleta** (a pessoa busca no endereço informado, que fica público no anúncio), **Entrega** (o dono leva) ou as duas → publica. Nos pedidos recebidos, pode pedir outra data (UC08), marcar o item como entregue e cancelar; pode editar ou encerrar o anúncio enquanto ele está ativo.
 - **Alternativos:** dados inválidos → mensagens nos campos. Na edição, a quantidade não pode ficar menor do que o que já foi entregue.
 
 ### UC16 — Buscar e pedir um item (RF07, RF08, RF16, RF20, RN14)
 - **Ator:** Visitante (busca), Receptor (pede)
-- **Fluxo principal:** abre "Anúncios" → busca por palavra ou categoria (só aparecem anúncios ativos e com item disponível) → no detalhe clica em "Pedir este item" → informa a quantidade, a forma (se o anúncio aceita as duas), o endereço (só na entrega) e uma data → o pedido fica **Pendente** e o dono é notificado. Depois de receber o item, quem pediu clica em "Item recebido": o pedido fica **Concluído** e a quantidade sai do disponível.
+- **Fluxo principal:** abre "Anúncios" → busca por palavra ou categoria (só aparecem anúncios ativos e com item disponível) → no detalhe clica em "Pedir este item" → informa a quantidade, a forma (se o anúncio aceita as duas), o endereço (só na entrega) e uma data → o pedido fica **Pendente** e o dono é notificado. Na entrega, o dono clica em "Marcar como entregue"; depois disso, quem pediu clica em "Item recebido": o pedido fica **Concluído** e a quantidade sai do disponível. Antes da marcação do dono, quem pediu vê só "Aguardando o dono do anúncio marcar o item como entregue".
 - **Alternativos:** o próprio dono, anúncio encerrado ou esgotado → o botão fica desativado com o motivo. Quantidade maior que a disponível → erro no campo. O dono pediu outra data → quem pediu reagenda (UC09).

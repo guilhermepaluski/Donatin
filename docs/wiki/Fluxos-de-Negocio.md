@@ -256,7 +256,8 @@ Caminho inverso da campanha: quem **tem** o item publica o anúncio e quem **pre
 ```mermaid
 stateDiagram-v2
     [*] --> Pendente: alguém pede o item (POST /item-requests)
-    Pendente --> Concluida: quem pediu confirma o recebimento (POST /item-requests/{id}/confirm)
+    Pendente --> Pendente: o dono marca como entregue (POST /item-requests/{id}/deliver)
+    Pendente --> Concluida: quem pediu confirma o recebimento, só depois da entrega marcada (POST /item-requests/{id}/confirm)
     Pendente --> Cancelada: quem pediu ou o dono cancela (POST /item-requests/{id}/cancel)
     Concluida --> [*]
     Cancelada --> [*]
@@ -266,7 +267,10 @@ stateDiagram-v2
 2. **Buscar** — `AdvertisementsPage` → `GET /advertisements?category=&keyword=`: `SearchAvailableAsync` só traz anúncios **ativos** e com **item disponível** (RN14). A busca e os filtros são o mesmo componente da lista de campanhas (`SearchFilters`).
 3. **Pedir** — `RequestItemPage` → `POST /item-requests` ([`ItemRequestsController.cs`](../blob/main/api/Donatin.Api/Controllers/ItemRequestsController.cs)): cria o pedido e o agendamento juntos (`AddWithScheduleAsync`, como na doação) e notifica o dono (`DoacaoRecebida`).
 4. **Combinar a data** — igual às doações (Fluxo 4): o dono pode pedir outra data e quem pediu reagenda.
-5. **Confirmar** — quem pediu é o **receptor**, então é ele quem confirma o recebimento (RF20/RN06): `ConfirmRequest()` + `advertisement.AddDelivered(quantidade)`, que diminui o disponível. Quando tudo é entregue, `IsSoldOut` fica verdadeiro e o anúncio sai da busca.
+5. **Confirmar (duas etapas)** — assim ninguém conclui sozinho um pedido que não recebeu:
+   - **o dono marca como entregue** — `POST /item-requests/{id}/deliver` → `MarkAsDelivered()` guarda o `DeliveredAt` e avisa quem pediu (`Lembrete`). Só o dono pode, e só no pedido de quem realmente recebeu;
+   - **quem pediu confirma o recebimento** — `POST /item-requests/{id}/confirm`: quem pediu é o **receptor**, então a confirmação final é dele (RF20/RN06). `ConfirmRequest()` só passa se a entrega já foi marcada; aí `advertisement.AddDelivered(quantidade)` diminui o disponível. Quando tudo é entregue, `IsSoldOut` fica verdadeiro e o anúncio sai da busca.
+   - **Duas confirmações ao mesmo tempo:** `DeliveredAmount` é um *concurrency token* no `AppDbContext`. O `UPDATE` só acontece se o valor no banco ainda for o que foi lido; senão o EF lança `DbUpdateConcurrencyException` e a API responde **409** ("Tente de novo"), em vez de passar do estoque. O pedido, o anúncio e a notificação são salvos num único `SaveChangesAsync` (uma transação).
 
 | Regra | Onde |
 |---|---|
@@ -274,7 +278,9 @@ stateDiagram-v2
 | Quantidade pedida até o disponível | `ItemRequestsController.Create` e o schema do `RequestItemPage` |
 | Pedido nunca é anônimo | `ItemRequest` não tem esse campo |
 | Endereço de quem pediu só na Entrega | construtor de `ItemRequest` |
-| Só quem pediu confirma; ao confirmar, ainda precisa haver itens | `ItemRequestsController.ConfirmReceipt` |
+| Só o dono marca como entregue | `ItemRequestsController.MarkAsDelivered` |
+| Só quem pediu confirma, e só depois da entrega marcada; ao confirmar, ainda precisa haver itens | `ItemRequest.ConfirmRequest` e `ItemRequestsController.ConfirmReceipt` |
+| Duas confirmações simultâneas não passam do estoque (409) | `DeliveredAmount` com `IsConcurrencyToken()` no `AppDbContext` |
 | A quantidade do anúncio não fica menor que o já entregue | `Advertisement.UpdateAdvertisement` |
 | Método escolhido conforme o anúncio | `ReceiveOption.ResolveMethod` (o mesmo das doações) |
 
@@ -305,7 +311,7 @@ Todo controller que muda o estado de uma doação chama um `Notify(destinatário
 | Doação cancelada | A outra parte | `DoacaoCancelada` |
 | Doador editou a doação | Receptor | `DoacaoEditada` |
 
-Os pedidos de itens anunciados usam os mesmos tipos (`DoacaoRecebida` para um novo pedido, `DoacaoConcluida`, `DoacaoCancelada`, `Reagendado` e `ReagendamentoSolicitado`), com o texto falando do anúncio. A notificação aponta para o pedido (`ItemRequestId`) em vez da doação.
+Os pedidos de itens anunciados usam os mesmos tipos (`DoacaoRecebida` para um novo pedido, `Lembrete` quando o dono marca como entregue, `DoacaoConcluida`, `DoacaoCancelada`, `Reagendado` e `ReagendamentoSolicitado`), com o texto falando do anúncio. A notificação aponta para o pedido (`ItemRequestId`) em vez da doação.
 
 ---
 
@@ -349,7 +355,8 @@ Os pedidos de itens anunciados usam os mesmos tipos (`DoacaoRecebida` para um no
 | GET | `/api/item-requests/mine` | ✔ | Meus pedidos |
 | GET | `/api/item-requests/advertisement/{id}` | ✔ dono | Pedidos recebidos por um anúncio |
 | GET | `/api/item-requests/{id}` | ✔ quem pediu ou dono | Detalhe do pedido |
-| POST | `/api/item-requests/{id}/confirm` | ✔ quem pediu | Confirma o recebimento |
+| POST | `/api/item-requests/{id}/deliver` | ✔ dono | Marca o item como entregue (1ª confirmação) |
+| POST | `/api/item-requests/{id}/confirm` | ✔ quem pediu | Confirma o recebimento (2ª confirmação) |
 | POST | `/api/item-requests/{id}/cancel` | ✔ quem pediu ou dono | Cancela |
 | POST | `/api/uploads/image` | ✔ | Envia uma imagem (JPG/PNG/WEBP, até 5 MB) e devolve a URL |
 | GET | `/api/impact/mine` | ✔ | Meu impacto: o que doei e o que minhas campanhas receberam |
