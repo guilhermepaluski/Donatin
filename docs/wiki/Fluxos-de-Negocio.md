@@ -69,6 +69,39 @@ sequenceDiagram
 
 > **Segurança:** a senha nunca é guardada, só o hash BCrypt. A mensagem de erro do login é a mesma para e-mail e senha errados, para não revelar quais e-mails existem.
 
+### Recuperar a senha (RF03)
+
+```mermaid
+sequenceDiagram
+    actor U as Usuário
+    participant F as Front
+    participant A as AuthController
+    participant E as SmtpEmailSender (Gmail)
+    participant DB as PostgreSQL
+
+    U->>F: "Esqueci minha senha" + e-mail (ForgotPasswordPage)
+    F->>A: POST /api/auth/forgot-password
+    A->>DB: busca o usuário pelo e-mail
+    opt a conta existe
+        A->>A: gera um código aleatório (RandomNumberGenerator)
+        A->>DB: User.StartPasswordReset(hash BCrypt do código) — vale 30 min
+        A->>E: e-mail com o link /reset-password?email=...&token=código
+    end
+    A-->>F: 200 "Se esse e-mail estiver cadastrado, enviamos um link..."
+    U->>F: abre o link e digita a nova senha (ResetPasswordPage)
+    F->>A: POST /api/auth/reset-password { email, token, newPassword }
+    A->>A: link ainda vale? código confere com o hash? (senão 400)
+    A->>DB: User.ResetPassword(hash da nova senha) — apaga o código
+    A-->>F: 200 → "Entre com a nova senha"
+```
+
+- **Mesma resposta exista ou não a conta:** o `forgot-password` responde sempre a mesma mensagem, para ninguém descobrir quais e-mails estão cadastrados.
+- **No banco vai só o hash do código**, com o mesmo `IPasswordHasher` (BCrypt) das senhas: quem tiver acesso ao banco não consegue montar um link válido.
+- **Vale 30 minutos e uma vez só:** `User.HasValidPasswordReset` confere o prazo; `ResetPassword` troca a senha e apaga o código. Pedir de novo substitui o código anterior.
+- **E-mail:** [`SmtpEmailSender.cs`](../blob/main/api/Donatin.Infrastructure/Services/SmtpEmailSender.cs) usa o SMTP do Gmail (`System.Net.Mail`, sem pacote extra), atrás da interface `IEmailSender` (nos testes, o Moq faz o papel do Gmail). Sem `Email__User`/`Email__Password` a API sobe normalmente: só o envio falha (503).
+- **Endereço do link:** é a URL do front já configurada no CORS (`Cors__AllowedOrigins__0`).
+- **No front:** a nova senha usa as mesmas regras do cadastro (`lib/passwordRules.ts`), e as telas reaproveitam o painel do login (`AuthPanel`).
+
 ---
 
 ## Fluxo 2 — Criar e encontrar uma campanha
@@ -282,6 +315,8 @@ Os pedidos de itens anunciados usam os mesmos tipos (`DoacaoRecebida` para um no
 |---|---|---|---|
 | POST | `/api/auth/register` | — | Cria conta e devolve o JWT |
 | POST | `/api/auth/login` | — | Autentica e devolve o JWT |
+| POST | `/api/auth/forgot-password` | — | Envia o link de redefinição de senha por e-mail (RF03) |
+| POST | `/api/auth/reset-password` | — | Troca a senha com o código do link (RF03) |
 | GET | `/api/users/me` | ✔ | Meu perfil |
 | PUT | `/api/users/me` | ✔ | Edita meu perfil |
 | GET | `/api/users/{id}/public` | — | Perfil público |

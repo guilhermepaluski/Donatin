@@ -35,6 +35,13 @@ describe('App (rotas)', () => {
     expect(await screen.findByRole('heading', { level: 1, name: 'Anúncios' })).toBeInTheDocument()
   })
 
+  it('"/forgot-password" abre a recuperação de senha', async () => {
+    window.history.pushState({}, '', '/forgot-password')
+    render(<App />)
+
+    expect(await screen.findByRole('heading', { name: 'Esqueceu a senha?' })).toBeInTheDocument()
+  })
+
   it('rota desconhecida volta para a home', async () => {
     window.history.pushState({}, '', '/nao-existe')
     render(<App />)

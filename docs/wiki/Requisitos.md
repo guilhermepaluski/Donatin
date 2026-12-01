@@ -12,7 +12,7 @@ Requisitos do [RFC](../blob/main/docs/RFC-Donatin-Guilherme_Mafra_Paluski.md) e 
 |---|---|---|---|
 | RF01 | Criar conta (CPF ou CNPJ) | ✅ | `POST /auth/register` · `RegisterPage` |
 | RF02 | Login com e-mail e senha | ✅ | `POST /auth/login` · `LoginPage` |
-| RF03 | Recuperar senha | ⏳ | depende de serviço de envio de e-mail |
+| RF03 | Recuperar senha | ✅ | link por e-mail (Gmail/SMTP), válido por 30 min e de uso único: `POST /auth/forgot-password` e `POST /auth/reset-password` · `ForgotPasswordPage`, `ResetPasswordPage` |
 | RF04 | Editar perfil | ✅ | `PUT /users/me` · `ProfilePage` |
 | RF05 | Cadastrar doação | ✅ | doar para campanha: `POST /donations` · `DonatePage`; anunciar um item: `POST /advertisements` · `CreateAdvertisementPage` |
 | RF06 | Informar descrição, categoria, quantidade e imagens | ✅ | no anúncio e na campanha; imagem da capa enviada por upload (`POST /uploads/image`, componente `ImagePicker`) |
@@ -84,7 +84,6 @@ Regras adicionais que surgiram na implementação:
 
 | Item | Motivo de ter ficado para depois |
 |---|---|
-| RF03 — Recuperar senha | Precisa de um serviço de e-mail (SendGrid, Azure Communication Services) |
 | RF22 / RN06 — Lembretes e expiração automática | Precisa de uma rotina em segundo plano na API |
 | RN12 — Denúncias | Precisa de um papel de administrador para moderar |
 | Mapa embutido das instituições | Hoje o "Ver no mapa" abre o Google Maps. Um mapa com pinos (Leaflet + OpenStreetMap) precisaria guardar latitude/longitude e converter o endereço em coordenadas no cadastro |

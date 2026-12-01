@@ -21,6 +21,7 @@ flowchart LR
     subgraph Donatin
         UC01(["UC01 Criar conta"])
         UC02(["UC02 Fazer login"])
+        UC021(["UC02.1 Recuperar a senha"])
         UC03(["UC03 Buscar campanhas"])
         UC04(["UC04 Ver perfil público"])
         UC05(["UC05 Editar perfil"])
@@ -37,7 +38,7 @@ flowchart LR
         UC16(["UC16 Buscar e pedir um item"])
     end
 
-    V --- UC01 & UC02 & UC03 & UC04 & UC13 & UC14 & UC16
+    V --- UC01 & UC02 & UC021 & UC03 & UC04 & UC13 & UC14 & UC16
     D --- UC05 & UC07 & UC09 & UC11 & UC12 & UC14 & UC15
     R --- UC05 & UC06 & UC08 & UC10 & UC11 & UC12 & UC14 & UC16
 ```
@@ -52,7 +53,12 @@ flowchart LR
 ### UC02 — Fazer login (RF02)
 - **Ator:** Visitante
 - **Fluxo principal:** informa e-mail e senha → recebe o token e é levado para a Home, já logado.
-- **Alternativo:** credenciais erradas → "Credenciais inválidas." (401), sem dizer se o erro foi no e-mail ou na senha.
+- **Alternativo:** credenciais erradas → "Credenciais inválidas." (401), sem dizer se o erro foi no e-mail ou na senha. Esqueceu a senha → UC02.1.
+
+### UC02.1 — Recuperar a senha (RF03)
+- **Ator:** Visitante
+- **Fluxo principal:** no login clica em "Esqueci minha senha" → informa o e-mail → recebe um e-mail com o link "Redefinir minha senha" → o link abre a tela de nova senha → digita e confirma a nova senha (mesmas regras do cadastro) → a senha é trocada e ele entra com a nova.
+- **Alternativos:** e-mail não cadastrado → a tela mostra a mesma mensagem ("Se esse e-mail estiver cadastrado…"), para não revelar quais contas existem. Link usado de novo, com mais de 30 minutos ou adulterado → "Link inválido ou expirado. Peça um novo." Falha no envio do e-mail → 503 com a mensagem para tentar mais tarde.
 
 ### UC03 — Buscar campanhas (RF07, RF08, RN14)
 - **Ator:** Visitante, Doador
@@ -120,5 +126,5 @@ flowchart LR
 
 ### UC16 — Buscar e pedir um item (RF07, RF08, RF16, RF20, RN14)
 - **Ator:** Visitante (busca), Receptor (pede)
-- **Fluxo principal:** abre "Anúncios" → busca por palavra ou categoria (só aparecem anúncios ativos e com item disponível) → no detalhe clica em "Pedir este item" → informa a quantidade, a forma (se o anúncio aceita as duas), o endereço (só na entrega) e uma data → o pedido fica **Pendente** e o dono é notificado. Depois de receber o item, quem pediu clica em "Confirmar recebimento": o pedido fica **Concluído** e a quantidade sai do disponível.
+- **Fluxo principal:** abre "Anúncios" → busca por palavra ou categoria (só aparecem anúncios ativos e com item disponível) → no detalhe clica em "Pedir este item" → informa a quantidade, a forma (se o anúncio aceita as duas), o endereço (só na entrega) e uma data → o pedido fica **Pendente** e o dono é notificado. Depois de receber o item, quem pediu clica em "Item recebido": o pedido fica **Concluído** e a quantidade sai do disponível.
 - **Alternativos:** o próprio dono, anúncio encerrado ou esgotado → o botão fica desativado com o motivo. Quantidade maior que a disponível → erro no campo. O dono pediu outra data → quem pediu reagenda (UC09).

@@ -19,10 +19,16 @@ public class User
   public string Email { get; private set; } = string.Empty;
   public string PasswordHash { get; private set; } = string.Empty;
   public bool ShowAddressPublicly { get; private set; }
+
+  // recuperação de senha (RF03): só o hash do código do link é guardado, e ele vale por 30 minutos
+  public string? PasswordResetTokenHash { get; private set; }
+  public DateTime? PasswordResetExpiresAt { get; private set; }
+  public static readonly TimeSpan PasswordResetLifetime = TimeSpan.FromMinutes(30);
   public DateTime CreatedAt { get; private set; }
 
   // Propriedade calculada
   public bool IsInstitution => !string.IsNullOrWhiteSpace(CpfCnpj);
+  public bool HasValidPasswordReset => PasswordResetTokenHash != null && PasswordResetExpiresAt > DateTime.UtcNow;
 
   // Construtor privado para o EF Core / ORM
   private User()
@@ -65,6 +71,24 @@ public class User
     Uf = uf;
     AboutMe = aboutMe;
     ProfilePhotoUrl = string.IsNullOrWhiteSpace(profilePhotoUrl) ? null : profilePhotoUrl.Trim();
+  }
+
+  // RF03: guarda o hash do código enviado por e-mail (um pedido novo substitui o anterior)
+  public void StartPasswordReset(string tokenHash)
+  {
+    PasswordResetTokenHash = tokenHash;
+    PasswordResetExpiresAt = DateTime.UtcNow.Add(PasswordResetLifetime);
+  }
+
+  // RF03: troca a senha e apaga o código, para o link não ser usado de novo
+  public void ResetPassword(string newPasswordHash)
+  {
+    if (!HasValidPasswordReset)
+      throw new InvalidOperationException("Link inválido ou expirado. Peça um novo.");
+
+    PasswordHash = newPasswordHash;
+    PasswordResetTokenHash = null;
+    PasswordResetExpiresAt = null;
   }
 
   // método chamado em CampaignsController.cs
