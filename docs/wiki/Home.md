@@ -1,6 +1,9 @@
 # Donatin
 
-Plataforma web que conecta quem quer doar objetos a pessoas e instituições que precisam deles. Quem precisa publica uma **campanha** (o que precisa, quanto e até quando), o doador registra uma **doação** com **agendamento** de entrega ou coleta, e quem recebe **confirma o recebimento**, atualizando o progresso da campanha.
+Plataforma web que conecta quem quer doar objetos a pessoas e instituições que precisam deles, por dois caminhos:
+
+- **Campanha:** quem precisa publica o que precisa, quanto e até quando; o doador registra uma **doação** com **agendamento** de entrega ou coleta, e quem recebe **confirma o recebimento**, atualizando o progresso da campanha.
+- **Anúncio:** quem tem um item sobrando o anuncia; quem precisa **pede o item** e agenda a retirada ou a entrega. O pedido é concluído com **duas confirmações**: o dono marca como entregue e quem pediu confirma o recebimento.
 
 Projeto de Portfólio (TCC) de Engenharia de Software da **Católica SC**, linha **Web Apps**.
 **Autor:** Guilherme Mafra Paluski
@@ -44,7 +47,7 @@ Projeto de Portfólio (TCC) de Engenharia de Software da **Católica SC**, linha
 | Item obrigatório (Playbook Web Apps) | Situação |
 |---|---|
 | Deploy em nuvem pública | ✅ Azure App Service (front e API) + PostgreSQL |
-| ≥ 3 fluxos de negócio completos | ✅ Cadastro/Login · Campanha · Doação + agendamento · Confirmação |
+| ≥ 3 fluxos de negócio completos | ✅ Cadastro/Login e recuperação de senha · Campanha · Doação + agendamento · Confirmação · Anúncio + pedido (ver [Fluxos de Negócio](Fluxos-de-Negocio)) |
 | Cobertura com TDD (75% back / 25% front) | ✅ ver [Qualidade e Testes](Qualidade-e-Testes) |
 | CI/CD | ✅ GitHub Actions |
 | Análise estática | ✅ SonarCloud com Quality Gate |

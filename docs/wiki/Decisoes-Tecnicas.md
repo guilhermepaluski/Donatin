@@ -69,3 +69,8 @@ Cada decisão com o contexto, o que foi escolhido e o custo (trade-off).
 - **Por quê:** sem cartão (usa os créditos do Azure for Students), custo de centavos por mês, tudo num provedor só e perto da API.
 - **Trade-off:** o upload passa pela API (consome banda do App Service) em vez de ir direto do navegador ao Storage. Para o volume do projeto isso não é problema, e permite validar tipo e tamanho no servidor.
 
+## 15. Sem expiração automática em 7 dias (RN06)
+- **Contexto:** o RFC previa que uma doação sem confirmação em até 7 dias depois da data agendada fosse marcada como **Expirada** automaticamente.
+- **Decisão:** a regra **não foi implementada**. Após conversa com o professor, ela não foi considerada necessária para o projeto.
+- **Por quê:** a expiração exigiria uma rotina em segundo plano na API só para mudar um status. Os envolvidos já podem cancelar uma doação ou um pedido pendente a qualquer momento, e a data pode ser recusada e reagendada (RN08).
+- **Trade-off:** uma doação esquecida fica **Pendente** até alguém cancelar. O status `Expirada` continua no modelo, pronto para uso se a regra voltar a ser necessária.

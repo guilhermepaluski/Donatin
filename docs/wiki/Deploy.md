@@ -78,6 +78,9 @@ Jwt__Secret=uma_chave_aleatoria_com_pelo_menos_32_caracteres
 ConnectionStrings__DonatinDb=Host=localhost;Port=5432;Database=donatin_db;Username=SEU_USUARIO;Password=SUA_SENHA
 # opcional: só para testar o upload de imagens
 Storage__ConnectionString=cadeia_de_conexao_da_conta_de_armazenamento
+# opcional: só para testar a recuperação de senha (Gmail com "senha de app")
+Email__User=conta@gmail.com
+Email__Password=senha_de_app_de_16_letras
 ```
 
 Para gerar o segredo: `openssl rand -base64 48`. Os dois `.env` estão no `.gitignore`.

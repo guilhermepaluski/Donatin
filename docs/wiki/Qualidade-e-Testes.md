@@ -4,15 +4,15 @@
 
 | | Back-end (.NET) | Front-end (React) | Meta do Playbook |
 |---|---|---|---|
-| Testes | 193 | 193 | — |
-| Cobertura de linhas | **96,3%** | **98,3%** | 75% back · 25% front |
+| Testes | 334 | 298 | — |
+| Cobertura de linhas | **97,5%** | **97,6%** | 75% back · 25% front |
 | Ferramentas | xUnit, Moq, coverlet, EF Core InMemory | Vitest, Testing Library, user-event, jsdom | |
 
-*Medido em 22/11/2026 com os relatórios locais (coverlet e Vitest), separados por lado — é assim que a meta do Playbook é definida (75% back / 25% front).*
+*Medido em 01/12/2026 com os relatórios locais (coverlet e Vitest), separados por lado — é assim que a meta do Playbook é definida (75% back / 25% front).*
 
-> **Por que o SonarCloud mostra 94,7%?** O Sonar junta back e front num número só e calcula a partir das linhas que ele considera "cobríveis" nos dois relatórios. Os números acima são os de cada lado, separados. Os dois estão bem acima das metas.
+> **Por que o SonarCloud mostra 94,8%?** O Sonar junta back e front num número só e calcula a partir das linhas que ele considera "cobríveis" nos dois relatórios. Os números acima são os de cada lado, separados. Os dois estão bem acima das metas.
 
-Cobertura do back por projeto: `Donatin.Api` 100% · `Donatin.Domain` 98,4% · `Donatin.Infrastructure` 85,6%.
+Cobertura do back por projeto: `Donatin.Api` 100% · `Donatin.Domain` 99,0% · `Donatin.Infrastructure` 89,4%.
 
 **O que fica fora da conta (de propósito):** migrations (código gerado pelo EF), `Program.cs` (só configuração) e `AppDbContextFactory.cs` (usado só pela ferramenta de migrations) no back; `main.tsx`, `types.ts` e os próprios arquivos de teste no front. A configuração está em [`api/coverage.runsettings`](../blob/main/api/coverage.runsettings) e [`web/vitest.config.ts`](../blob/main/web/vitest.config.ts).
 
@@ -96,7 +96,7 @@ Ciclo 1 em detalhe:
 - Projeto: [guilhermepaluski_Donatin](https://sonarcloud.io/project/overview?id=guilhermepaluski_Donatin).
 - Roda pelo workflow [`sonarcloud.yml`](../blob/main/.github/workflows/sonarcloud.yml) em **todo pull request** e em cada push na `main`: executa os testes dos dois lados, envia a cobertura (`opencover` do .NET e `lcov` do Vitest) e analisa bugs, vulnerabilidades, code smells e duplicação.
 - **Quality Gate:** o PR mostra se o código novo passou nos critérios (cobertura ≥ 80%, duplicação ≤ 3% e nota A em segurança, confiabilidade e manutenibilidade do código novo).
-- **Situação atual (`main`):** Quality Gate **Passed**, nota **A** em segurança, confiabilidade e manutenibilidade, **0 vulnerabilidades**, cobertura de 94,7% e 1,7% de duplicação.
+- **Situação atual (`main`):** Quality Gate **Passed**, nota **A** em segurança, confiabilidade e manutenibilidade, **0 vulnerabilidades**, cobertura de 94,8% e 1,6% de duplicação.
 
 ### Issues corrigidas a partir do Sonar
 
