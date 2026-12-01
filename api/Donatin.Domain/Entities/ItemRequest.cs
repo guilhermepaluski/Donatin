@@ -13,6 +13,9 @@ public class ItemRequest
   public DonationStatus Status { get; private set; }
   public DateTime RequestedAt { get; private set; }
 
+  public DateTime? DeliveredAt { get; private set; }
+  public bool IsDelivered => DeliveredAt != null;
+
   // endereço de quem pediu (só na entrega: o dono leva o item até a pessoa)
   public string? RequesterCep { get; private set; }
   public string? RequesterStreet { get; private set; }
@@ -57,6 +60,8 @@ public class ItemRequest
     RequesterNumber = byDelivery ? requesterNumber!.Trim() : null;
     RequesterComplement = byDelivery && !string.IsNullOrWhiteSpace(requesterComplement) ? requesterComplement.Trim() : null;
   }
+
+  public void MarkAsDelivered() => throw new NotImplementedException();
 
   // quem pediu confirma que recebeu o item (RF20/RN06)
   public void ConfirmRequest()

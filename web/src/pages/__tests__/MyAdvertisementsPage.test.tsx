@@ -41,9 +41,19 @@ describe('MyAdvertisementsPage', () => {
       expect(screen.getByText('Pendente')).toBeInTheDocument()
     })
 
-    it('quem pediu confirma o recebimento (RF20)', async () => {
+    it('antes do dono marcar a entrega, quem pediu só vê o aviso (sem "Item recebido")', async () => {
+      renderPage({ 'GET /item-requests/mine': [makeItemRequest()] })
+
+      expect(await screen.findByText('Aguardando o dono do anúncio marcar o item como entregue.')).toBeInTheDocument()
+      expect(screen.queryByRole('button', { name: /Item recebido/ })).toBeNull()
+    })
+
+    it('depois do dono marcar a entrega, quem pediu confirma o recebimento (RF20)', async () => {
       const confirm = vi.fn()
-      renderPage({ 'GET /item-requests/mine': [makeItemRequest()], 'POST /item-requests/req-1/confirm': confirm })
+      renderPage({
+        'GET /item-requests/mine': [makeItemRequest({ deliveredAt: '2026-01-03T12:00:00Z' })],
+        'POST /item-requests/req-1/confirm': confirm,
+      })
 
       await userEvent.click(await screen.findByRole('button', { name: /Item recebido/ }))
 
@@ -118,6 +128,29 @@ describe('MyAdvertisementsPage', () => {
       await userEvent.click(screen.getByRole('button', { name: 'Enviar solicitação' }))
 
       await waitFor(() => expect(refuse).toHaveBeenCalledWith({ reason: 'Vou viajar' }))
+    })
+
+    it('o dono marca o item como entregue (1ª confirmação)', async () => {
+      const deliver = vi.fn()
+      renderPage({
+        'GET /advertisements/user/owner-1': [makeAdvertisement()],
+        'GET /item-requests/advertisement/ad-1': [makeItemRequest({ viewerRole: 'Owner' })],
+        'POST /item-requests/req-1/deliver': deliver,
+      }, '/my-advertisements?tab=received')
+
+      await userEvent.click(await screen.findByRole('button', { name: /Marcar como entregue/ }))
+
+      await waitFor(() => expect(deliver).toHaveBeenCalled())
+    })
+
+    it('depois de marcar a entrega, o dono espera quem pediu confirmar', async () => {
+      renderPage({
+        'GET /advertisements/user/owner-1': [makeAdvertisement()],
+        'GET /item-requests/advertisement/ad-1': [makeItemRequest({ viewerRole: 'Owner', deliveredAt: '2026-01-03T12:00:00Z' })],
+      }, '/my-advertisements?tab=received')
+
+      expect(await screen.findByText('Aguardando quem pediu confirmar o recebimento.')).toBeInTheDocument()
+      expect(screen.queryByRole('button', { name: /Marcar como entregue/ })).toBeNull()
     })
 
     it('sem anúncios mostra o link para criar', async () => {

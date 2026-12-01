@@ -12,6 +12,7 @@ public class ItemRequestResponseDTO
   public DonationMethod DonationMethod { get; set; }
   public DonationStatus Status { get; set; }
   public DateTime RequestedAt { get; set; }
+  public DateTime? DeliveredAt { get; set; }
   public string ViewerRole { get; set; } = string.Empty; // "Requester" (quem pediu) ou "Owner" (dono do anúncio)
 
   // quem pediu

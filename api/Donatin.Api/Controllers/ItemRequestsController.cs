@@ -131,6 +131,9 @@ public class ItemRequestsController : ControllerBase
     }
   }
 
+  [HttpPost("{id:guid}/deliver")]
+  public Task<ActionResult<ItemRequestResponseDTO>> MarkAsDelivered(Guid id) => throw new NotImplementedException();
+
   [HttpPost("{id:guid}/confirm")] // POST quem pediu confirma que recebeu o item (RF20/RN06)
   public async Task<ActionResult<ItemRequestResponseDTO>> ConfirmReceipt(Guid id)
   {

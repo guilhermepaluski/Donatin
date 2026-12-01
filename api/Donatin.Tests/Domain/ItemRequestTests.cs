@@ -48,13 +48,46 @@ public class ItemRequestTests
   }
 
   [Fact]
-  public void ConfirmRequest_ConcluiOPedido()
+  public void MarkAsDelivered_GuardaQuandoODonoEntregou()
   {
     var request = New(DonationMethod.Coleta);
+
+    request.MarkAsDelivered();
+
+    Assert.True(request.IsDelivered);
+    Assert.NotNull(request.DeliveredAt);
+    Assert.Equal(DonationStatus.Pendente, request.Status);
+  }
+
+  [Fact]
+  public void MarkAsDelivered_DuasVezes_LancaExcecao()
+  {
+    var request = New(DonationMethod.Coleta);
+    request.MarkAsDelivered();
+
+    Assert.Throws<InvalidOperationException>(request.MarkAsDelivered);
+  }
+
+  [Fact]
+  public void ConfirmRequest_DepoisDaEntregaMarcada_ConcluiOPedido()
+  {
+    var request = New(DonationMethod.Coleta);
+    request.MarkAsDelivered();
 
     request.ConfirmRequest();
 
     Assert.Equal(DonationStatus.Concluida, request.Status);
+  }
+
+  [Fact]
+  public void ConfirmRequest_SemODonoMarcarAEntrega_LancaExcecao()
+  {
+    var request = New(DonationMethod.Coleta);
+
+    var ex = Assert.Throws<InvalidOperationException>(request.ConfirmRequest);
+
+    Assert.Equal("Aguarde o dono do anúncio marcar o item como entregue.", ex.Message);
+    Assert.Equal(DonationStatus.Pendente, request.Status);
   }
 
   [Fact]
@@ -71,6 +104,7 @@ public class ItemRequestTests
   public void PedidoConcluido_NaoPodeSerCancelado()
   {
     var request = New(DonationMethod.Coleta);
+    request.MarkAsDelivered();
     request.ConfirmRequest();
 
     Assert.Throws<InvalidOperationException>(request.CancelRequest);

@@ -250,16 +250,78 @@ public class ItemRequestsControllerTests
     Assert.IsType<UnauthorizedObjectResult>((await controller.GetByAdvertisement(id)).Result);
     Assert.IsType<UnauthorizedObjectResult>((await controller.GetById(id)).Result);
     Assert.IsType<UnauthorizedObjectResult>((await controller.Create(Dto(id))).Result);
+    Assert.IsType<UnauthorizedObjectResult>((await controller.MarkAsDelivered(id)).Result);
     Assert.IsType<UnauthorizedObjectResult>((await controller.ConfirmReceipt(id)).Result);
     Assert.IsType<UnauthorizedObjectResult>((await controller.Cancel(id)).Result);
+  }
+
+  // ---------- POST /{id}/deliver ----------
+
+  [Fact]
+  public async Task Deliver_PeloDono_MarcaAEntregaENotificaQuemPediu()
+  {
+    var request = ExistingRequest(quantity: 3);
+
+    var result = await ControllerLoggedAs(_ownerId).MarkAsDelivered(request.Id);
+
+    Assert.NotNull(Assert.IsType<ItemRequestResponseDTO>(Assert.IsType<OkObjectResult>(result.Result).Value).DeliveredAt);
+    Assert.Equal(DonationStatus.Pendente, request.Status);
+    Assert.Equal(0, request.Advertisement!.DeliveredAmount);
+    VerifyNotified(_requesterId, NotificationType.Lembrete);
+    _requests.Verify(r => r.SaveChangesAsync(), Times.Once);
+  }
+
+  [Fact]
+  public async Task Deliver_PorQuemPediu_RetornaForbidden()
+  {
+    var request = ExistingRequest();
+
+    var result = await ControllerLoggedAs(_requesterId).MarkAsDelivered(request.Id);
+
+    Assert.Equal(403, Assert.IsType<ObjectResult>(result.Result).StatusCode);
+    Assert.False(request.IsDelivered);
+  }
+
+  [Fact]
+  public async Task Deliver_DuasVezes_RetornaBadRequest()
+  {
+    var request = ExistingRequest();
+    request.MarkAsDelivered();
+
+    var result = await ControllerLoggedAs(_ownerId).MarkAsDelivered(request.Id);
+
+    Assert.IsType<BadRequestObjectResult>(result.Result);
+  }
+
+  [Fact]
+  public async Task Deliver_Inexistente_RetornaNotFound()
+  {
+    var result = await ControllerLoggedAs(_ownerId).MarkAsDelivered(Guid.NewGuid());
+
+    Assert.IsType<NotFoundObjectResult>(result.Result);
   }
 
   // ---------- POST /{id}/confirm ----------
 
   [Fact]
+  public async Task Confirm_SemODonoMarcarAEntrega_RetornaBadRequestENaoMexeNoEstoque()
+  {
+    var request = ExistingRequest(quantity: 3);
+
+    var result = await ControllerLoggedAs(_requesterId).ConfirmReceipt(request.Id);
+
+    var badRequest = Assert.IsType<BadRequestObjectResult>(result.Result);
+    Assert.Contains("Aguarde o dono do anúncio marcar o item como entregue.", badRequest.Value!.ToString());
+    Assert.Equal(DonationStatus.Pendente, request.Status);
+    Assert.Equal(0, request.Advertisement!.DeliveredAmount);
+    _requests.Verify(r => r.SaveChangesAsync(), Times.Never);
+  }
+
+  [Fact]
   public async Task Confirm_PorQuemPediu_ConcluiEDaBaixaNoEstoque() // RF20/RN06: o receptor confirma
   {
     var request = ExistingRequest(quantity: 3);
+    request.MarkAsDelivered();
 
     var result = await ControllerLoggedAs(_requesterId).ConfirmReceipt(request.Id);
 
@@ -285,6 +347,7 @@ public class ItemRequestsControllerTests
   public async Task Confirm_SemItensSuficientes_RetornaBadRequest() // outro pedido já levou o que restava
   {
     var request = ExistingRequest(quantity: 2, advertisementQuantity: 2);
+    request.MarkAsDelivered();
     request.Advertisement!.AddDelivered(1);
 
     var result = await ControllerLoggedAs(_requesterId).ConfirmReceipt(request.Id);
@@ -297,6 +360,7 @@ public class ItemRequestsControllerTests
   public async Task Confirm_PedidoJaConcluido_RetornaBadRequest()
   {
     var request = ExistingRequest();
+    request.MarkAsDelivered();
     request.ConfirmRequest();
 
     var result = await ControllerLoggedAs(_requesterId).ConfirmReceipt(request.Id);

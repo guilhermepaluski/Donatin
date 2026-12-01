@@ -290,6 +290,7 @@ export interface ItemRequest {
   donationMethod: DonationMethod
   status: DonationStatus
   requestedAt: string
+  deliveredAt: string | null
   viewerRole: 'Requester' | 'Owner'
   userId: string
   requesterName: string | null

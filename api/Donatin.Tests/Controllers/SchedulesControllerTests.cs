@@ -323,6 +323,7 @@ public class SchedulesControllerTests
   public async Task NewSchedule_PedidoConcluido_RetornaBadRequest()
   {
     var request = PendingItemRequest();
+    request.MarkAsDelivered();
     request.ConfirmRequest();
 
     var result = await ControllerLoggedAs(_donorId).NewSchedule(ItemRequestDto(request.Id));

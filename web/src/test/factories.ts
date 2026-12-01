@@ -160,6 +160,7 @@ export const makeItemRequest = (over: Partial<ItemRequest> = {}): ItemRequest =>
   donationMethod: 'Coleta',
   status: 'Pendente',
   requestedAt: '2026-01-02T12:00:00Z',
+  deliveredAt: null,
   viewerRole: 'Requester',
   userId: 'requester-1',
   requesterName: 'João Silva',
