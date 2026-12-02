@@ -1,4 +1,5 @@
 using Donatin.Api.Controllers;
+using Donatin.Api.DTOs;
 using Donatin.Api.DTOs.AdvertisementDTOs;
 using Donatin.Domain.Entities;
 using Donatin.Domain.Enums;
@@ -58,14 +59,31 @@ public class AdvertisementsControllerTests
   // ---------- GETs públicos ----------
 
   [Fact]
-  public async Task GetAvailable_RepassaOsFiltrosERetornaOsAnuncios()
+  public async Task GetAvailable_RepassaFiltrosEPaginaERetornaAPagina()
   {
-    _advertisements.Setup(r => r.SearchAvailableAsync(CampaignCategory.Lazer, "cadeira")).ReturnsAsync([TestData.Advertisement(), TestData.Advertisement()]);
+    _advertisements.Setup(r => r.SearchAvailablePageAsync(CampaignCategory.Lazer, "cadeira", 1, 30))
+      .ReturnsAsync(([TestData.Advertisement(), TestData.Advertisement()], 2));
 
-    var result = await ControllerWithoutLogin().GetAvailable(CampaignCategory.Lazer, "cadeira");
+    var result = await ControllerWithoutLogin().GetAvailable(CampaignCategory.Lazer, "cadeira", 1, 30);
 
-    var ok = Assert.IsType<OkObjectResult>(result.Result);
-    Assert.Equal(2, Assert.IsAssignableFrom<IEnumerable<AdvertisementResponseDTO>>(ok.Value).Count());
+    var dto = Assert.IsType<PagedResponseDTO<AdvertisementResponseDTO>>(Assert.IsType<OkObjectResult>(result.Result).Value);
+    Assert.Equal(2, dto.Items.Count());
+    Assert.Equal(2, dto.TotalCount);
+    Assert.Equal(1, dto.TotalPages);
+  }
+
+  [Theory]
+  [InlineData(0, 0, 1, 1)]
+  [InlineData(-3, 500, 1, 50)]
+  [InlineData(50_000_000, 30, 100_000, 30)]
+  public async Task GetAvailable_PaginaOuTamanhoForaDoLimite_AjustaOsValores(int page, int pageSize, int expectedPage, int expectedPageSize)
+  {
+    _advertisements.Setup(r => r.SearchAvailablePageAsync(null, null, It.IsAny<int>(), It.IsAny<int>()))
+      .ReturnsAsync(([], 0));
+
+    await ControllerWithoutLogin().GetAvailable(null, null, page, pageSize);
+
+    _advertisements.Verify(r => r.SearchAvailablePageAsync(null, null, expectedPage, expectedPageSize), Times.Once);
   }
 
   [Fact]

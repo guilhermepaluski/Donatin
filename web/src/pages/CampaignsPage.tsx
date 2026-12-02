@@ -1,19 +1,21 @@
 import { Link } from "react-router-dom";
 import { PlusCircleIcon } from "lucide-react";
 import { CampaignApiStatusList } from "../components/CampaignApiStatusList";
+import { Pagination } from "../components/Pagination";
 import { SearchFilters } from "../components/SearchFilters";
 import { useSearchFilters } from "../lib/useSearchFilters";
 import { useCampaigns, useDebounced } from "../lib/useCampaigns";
 
 export default function CampaignsPage() {
   // os filtros ficam na URL: /campaigns?category=Roupas&keyword=casaco
-  const { category, keyword, setParam } = useSearchFilters();
+  const { category, keyword, page, setParam, setPage } = useSearchFilters();
 
   // get the campaigns from the API
   const debouncedKeywordFilter = useDebounced(keyword, 300);
-  const { campaigns, loading, error, reload } = useCampaigns(
+  const { campaigns, totalCount, totalPages, loading, error, reload } = useCampaigns(
     category,
     debouncedKeywordFilter,
+    page,
   );
 
   return (
@@ -34,7 +36,7 @@ export default function CampaignsPage() {
             ? "Buscando..."
             : error
               ? ""
-              : `${campaigns.length} ${campaigns.length === 1 ? "campanha encontrada" : "campanhas encontradas"}`}
+              : `${totalCount} ${totalCount === 1 ? "campanha encontrada" : "campanhas encontradas"}`}
         </p>
 
         <Link to="/create-campaign">
@@ -52,6 +54,8 @@ export default function CampaignsPage() {
         onRetry={reload}
         emptyMessage="Nenhuma campanha encontrada. Tente outra palavra ou categoria."
       />
+
+      {!error && <Pagination page={page} totalPages={totalPages} onChange={setPage} />}
     </div>
   );
 }

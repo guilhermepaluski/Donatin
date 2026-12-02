@@ -9,6 +9,7 @@ public interface ICampaignRepository
   Task<IEnumerable<Campaign>> GetCampaignByUserIdAsync(Guid userId);
   Task<IEnumerable<Campaign>> GetClosestToGoalCampaignsAsync(int limit);
   Task<IEnumerable<Campaign>> SearchActiveAsync(CampaignCategory? category, string? keyword); // aqui o '?' existe porque é anulável (permitindo buscar em todas as categorias, por exemplo)
+  Task<(IReadOnlyList<Campaign> Items, int TotalCount)> SearchActivePageAsync(CampaignCategory? category, string? keyword, int page, int pageSize);
   Task AddAsync(Campaign campaign);
   Task UpdateAsync(Campaign campaign);
   Task SaveChangesAsync();

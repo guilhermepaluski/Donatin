@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import CampaignsPage from '../CampaignsPage'
 import { api, ApiError } from '../../lib/api'
-import { makeCampaign } from '../../test/factories'
+import { makeCampaign, makePage } from '../../test/factories'
 
 vi.mock('../../lib/api', async orig => ({ ...(await orig<typeof import('../../lib/api')>()), api: vi.fn() }))
 const apiMock = vi.mocked(api)
@@ -14,7 +14,7 @@ const renderPage = (url = '/campaigns') => render(<MemoryRouter initialEntries={
 describe('CampaignsPage', () => {
   beforeEach(() => {
     apiMock.mockReset()
-    apiMock.mockResolvedValue([makeCampaign({ id: 'a' }), makeCampaign({ id: 'b' })])
+    apiMock.mockResolvedValue(makePage([makeCampaign({ id: 'a' }), makeCampaign({ id: 'b' })]))
   })
 
   it('mostra quantas campanhas encontrou', async () => {
@@ -24,7 +24,7 @@ describe('CampaignsPage', () => {
   })
 
   it('usa o singular quando há só uma', async () => {
-    apiMock.mockResolvedValue([makeCampaign()])
+    apiMock.mockResolvedValue(makePage([makeCampaign()]))
     renderPage()
 
     expect(await screen.findByText('1 campanha encontrada')).toBeInTheDocument()
@@ -63,5 +63,32 @@ describe('CampaignsPage', () => {
     renderPage()
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Servidor indisponível.')
+  })
+
+  it('mostra o total e navega entre as páginas', async () => {
+    apiMock.mockResolvedValue(makePage([makeCampaign()], { totalCount: 45, totalPages: 2 }))
+    renderPage()
+
+    expect(await screen.findByText('45 campanhas encontradas')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Página 1' })).toHaveAttribute('aria-current', 'page')
+
+    await userEvent.click(screen.getByRole('button', { name: 'Próxima página' }))
+    await waitFor(() => expect(apiMock).toHaveBeenLastCalledWith('/campaigns?page=2'))
+  })
+
+  it('trocar o filtro volta para a primeira página', async () => {
+    renderPage('/campaigns?page=3')
+    await waitFor(() => expect(apiMock).toHaveBeenCalledWith('/campaigns?page=3'))
+
+    await userEvent.click(screen.getByRole('button', { name: 'Higiene' }))
+
+    await waitFor(() => expect(apiMock).toHaveBeenLastCalledWith('/campaigns?category=Higiene'))
+  })
+
+  it('com uma página só, não mostra a paginação', async () => {
+    renderPage()
+
+    await screen.findByText('2 campanhas encontradas')
+    expect(screen.queryByRole('navigation', { name: 'Paginação' })).not.toBeInTheDocument()
   })
 })

@@ -1,20 +1,22 @@
 import { Link } from 'react-router-dom'
 import { PlusCircleIcon } from 'lucide-react'
 import { AdvertisementCard } from '../components/AdvertisementCard'
+import { Pagination } from '../components/Pagination'
 import { SearchFilters } from '../components/SearchFilters'
 import { useSearchFilters } from '../lib/useSearchFilters'
 import { filtersQuery, useDebounced } from '../lib/useCampaigns'
 import { useFetch } from '../lib/useFetch'
-import type { Advertisement } from '../types'
+import type { Advertisement, Page } from '../types'
 
 const grid = 'grid gap-6 sm:grid-cols-2 lg:grid-cols-3'
 
 // GET /advertisements: itens que as pessoas estão oferecendo (só ativos e com item disponível)
 export default function AdvertisementsPage() {
-  const { category, keyword, setParam } = useSearchFilters()
+  const { category, keyword, page, setParam, setPage } = useSearchFilters()
   const debouncedKeyword = useDebounced(keyword, 300)
-  const { data, loading, error, reload } = useFetch<Advertisement[]>(`/advertisements${filtersQuery(category, debouncedKeyword)}`)
-  const advertisements = data ?? []
+  const { data, loading, error, reload } = useFetch<Page<Advertisement>>(`/advertisements${filtersQuery(category, debouncedKeyword, page)}`)
+  const advertisements = data?.items ?? []
+  const totalCount = data?.totalCount ?? 0
 
   function renderList() {
     if (error)
@@ -57,7 +59,7 @@ export default function AdvertisementsPage() {
 
       <div className="flex w-full items-center justify-between">
         <p aria-live="polite" className="text-sm text-neutral-600">
-          {!loading && !error && `${advertisements.length} ${advertisements.length === 1 ? 'anúncio encontrado' : 'anúncios encontrados'}`}
+          {!loading && !error && `${totalCount} ${totalCount === 1 ? 'anúncio encontrado' : 'anúncios encontrados'}`}
         </p>
 
         <Link to="/create-advertisement" className="flex h-14 w-50 items-center justify-center gap-2 rounded-2xl bg-primary text-white">
@@ -67,6 +69,8 @@ export default function AdvertisementsPage() {
       </div>
 
       {renderList()}
+
+      {!error && <Pagination page={page} totalPages={data?.totalPages ?? 0} onChange={setPage} />}
     </div>
   )
 }

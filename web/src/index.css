@@ -13,6 +13,14 @@
   --color-accent: #00875a;
 }
 
+:root {
+  color-scheme: light;
+}
+
+body {
+  background-color: white;
+}
+
 @keyframes float-up {
   0% { transform: translateY(0) rotate(0deg); opacity: 0; }
   15% { opacity: 0.5; }

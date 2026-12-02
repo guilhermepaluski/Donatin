@@ -1,24 +1,26 @@
 import { useEffect, useState } from "react";
 import { useFetch } from './useFetch'
-import type { Campaign } from "../types";
+import type { Campaign, Page } from "../types";
 
-// monta a query só com os filtros preenchidos: ?category=...&keyword=... (campanhas e anúncios)
-export function filtersQuery(category: string, keyword: string) {
+// monta a query só com os filtros preenchidos: ?category=...&keyword=...&page=... (campanhas e anúncios)
+export function filtersQuery(category: string, keyword: string, page = 1) {
   const params = new URLSearchParams()
 
   if (category)
     params.set('category', category)
   if (keyword)
     params.set('keyword', keyword)
+  if (page > 1)
+    params.set('page', String(page))
 
   const query = params.toString()
   return query ? `?${query}` : ''
 }
 
-// URL = GET /campaigns?category=...&keyword=...
-export function useCampaigns(category: string, keyword: string) {
-  const { data, ...rest } = useFetch<Campaign[]>(`/campaigns${filtersQuery(category, keyword)}`)
-  return { campaigns: data ?? [], ...rest }
+// URL = GET /campaigns?category=...&keyword=...&page=...
+export function useCampaigns(category: string, keyword: string, page = 1) {
+  const { data, ...rest } = useFetch<Page<Campaign>>(`/campaigns${filtersQuery(category, keyword, page)}`)
+  return { campaigns: data?.items ?? [], totalCount: data?.totalCount ?? 0, totalPages: data?.totalPages ?? 0, ...rest }
 }
 
 // GET /campaigns/${id}

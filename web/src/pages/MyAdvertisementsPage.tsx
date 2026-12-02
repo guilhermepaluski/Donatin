@@ -102,7 +102,7 @@ export default function MyAdvertisementsPage() {
         <p className="mt-1 text-neutral-600">Acompanhe os itens que você pediu e os pedidos dos seus anúncios.</p>
       </header>
 
-      <div role="tablist" aria-label="Tipo de pedido" className="mx-auto flex w-min justify-center gap-10 overflow-hidden rounded-2xl border-2 border-neutral-300">
+      <div role="tablist" aria-label="Tipo de pedido" className="mx-auto flex w-min justify-center gap-2 overflow-hidden sm:gap-10 rounded-2xl border-2 border-neutral-300">
         <button type="button" role="tab" id="tab-requested" aria-selected={tab === 'requested'} aria-controls="painel"
           onClick={() => { setActionError(''); setParams({}) }} className={`${tabClass(tab === 'requested')} whitespace-nowrap`}>
           Meus pedidos
