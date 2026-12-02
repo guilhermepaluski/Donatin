@@ -33,13 +33,11 @@ export default function ForgotPasswordPage() {
   })
 
   return (
-    <main className="grid min-h-screen lg:grid-cols-2">
+    <main className="relative grid min-h-screen grid-rows-[auto_1fr] overflow-hidden bg-dark lg:grid-cols-2 lg:grid-rows-1">
       <AuthPanel />
 
-      <section className="flex items-center justify-center bg-white px-6 py-12">
-        <div className="w-full max-w-md">
-          <p className="mb-6 text-center text-4xl font-extrabold text-primary lg:hidden">Donatin</p>
-
+      <section className="relative flex items-start justify-center px-4 pb-10 lg:items-center lg:bg-white lg:px-6 lg:py-12">
+        <div className="w-full max-w-md rounded-3xl bg-white p-6 shadow-xl lg:rounded-none lg:p-0 lg:shadow-none">
           <h2 className="text-3xl font-bold text-dark">Esqueceu a senha?</h2>
           <p className="mt-1 text-neutral-600">Informe o seu e-mail e enviaremos um link para criar uma nova senha.</p>
 
