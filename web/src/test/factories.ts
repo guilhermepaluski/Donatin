@@ -1,4 +1,4 @@
-import type { Advertisement, AppNotification, Campaign, Donation, ItemRequest, PublicProfile, Schedule, UserProfile } from '../types'
+import type { Advertisement, AppNotification, Campaign, Donation, ItemRequest, Page, PublicProfile, Schedule, UserProfile } from '../types'
 
 // Fábricas de dados falsos no formato que a API devolve. Cada teste muda só o que importa.
 
@@ -177,5 +177,14 @@ export const makeItemRequest = (over: Partial<ItemRequest> = {}): ItemRequest =>
   scheduleDate: future(),
   scheduleStatus: 'Confirmado',
   cancellationReason: null,
+  ...over,
+})
+
+export const makePage = <T>(items: T[], over: Partial<Page<T>> = {}): Page<T> => ({
+  items,
+  page: 1,
+  pageSize: 30,
+  totalCount: items.length,
+  totalPages: 1,
   ...over,
 })

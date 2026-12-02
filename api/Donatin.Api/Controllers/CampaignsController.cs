@@ -21,9 +21,13 @@ public class CampaignsController : ControllerBase
   }
 
   [HttpGet] // GET All (pega todas as campanhas ativas (e se baseia na categoria de cada uma))
-  public Task<ActionResult<PagedResponseDTO<CampaignResponseDTO>>> GetActive([FromQuery] CampaignCategory? category, [FromQuery] string? keyword, [FromQuery] int page = 1, [FromQuery] int pageSize = PagedResponseDTO<CampaignResponseDTO>.DefaultPageSize)
+  public async Task<ActionResult<PagedResponseDTO<CampaignResponseDTO>>> GetActive([FromQuery] CampaignCategory? category, [FromQuery] string? keyword, [FromQuery] int page = 1, [FromQuery] int pageSize = PagedResponseDTO<CampaignResponseDTO>.DefaultPageSize)
   {
-    throw new NotImplementedException();
+    page = Math.Max(page, 1);
+    pageSize = Math.Clamp(pageSize, 1, PagedResponseDTO<CampaignResponseDTO>.MaxPageSize);
+
+    var result = await _campaignRepository.SearchActivePageAsync(category, keyword, page, pageSize);
+    return Ok(new PagedResponseDTO<CampaignResponseDTO>(result.Items.Select(CampaignResponseDTO.FromEntity), page, pageSize, result.TotalCount));
   }
 
   [HttpGet("{id}")] // GET campanha pelo id

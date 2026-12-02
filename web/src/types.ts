@@ -82,6 +82,15 @@ export interface Institution {
   activeCampaigns: number
 }
 
+// Espelha PagedResponseDTO (GET /campaigns e GET /advertisements)
+export interface Page<T> {
+  items: T[]
+  page: number
+  pageSize: number
+  totalCount: number
+  totalPages: number
+}
+
 // Espelha CampaignResponseDTO (GET /campaigns)
 export type CampaignCategory = 'Animais' | 'Educacao' | 'Roupas' | 'Higiene' | 'Lazer'
 export type ReceiveOption = 'Coleta' | 'Entrega' | 'ColetaOuEntrega'

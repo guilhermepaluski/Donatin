@@ -1,7 +1,6 @@
 using Donatin.Api.Controllers;
 using Donatin.Api.DTOs;
 using Donatin.Api.DTOs.AdvertisementDTOs;
-using Donatin.Domain.Common;
 using Donatin.Domain.Entities;
 using Donatin.Domain.Enums;
 using Donatin.Domain.Interfaces.Repositories;
@@ -63,7 +62,7 @@ public class AdvertisementsControllerTests
   public async Task GetAvailable_RepassaFiltrosEPaginaERetornaAPagina()
   {
     _advertisements.Setup(r => r.SearchAvailablePageAsync(CampaignCategory.Lazer, "cadeira", 1, 30))
-      .ReturnsAsync(new PagedResult<Advertisement>([TestData.Advertisement(), TestData.Advertisement()], 2));
+      .ReturnsAsync(([TestData.Advertisement(), TestData.Advertisement()], 2));
 
     var result = await ControllerWithoutLogin().GetAvailable(CampaignCategory.Lazer, "cadeira", 1, 30);
 
@@ -79,7 +78,7 @@ public class AdvertisementsControllerTests
   public async Task GetAvailable_PaginaOuTamanhoForaDoLimite_AjustaOsValores(int page, int pageSize, int expectedPage, int expectedPageSize)
   {
     _advertisements.Setup(r => r.SearchAvailablePageAsync(null, null, It.IsAny<int>(), It.IsAny<int>()))
-      .ReturnsAsync(new PagedResult<Advertisement>([], 0));
+      .ReturnsAsync(([], 0));
 
     await ControllerWithoutLogin().GetAvailable(null, null, page, pageSize);
 

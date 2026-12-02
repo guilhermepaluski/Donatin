@@ -1,4 +1,3 @@
-using Donatin.Domain.Common;
 using Donatin.Domain.Entities;
 using Donatin.Domain.Enums;
 using Donatin.Domain.Interfaces.Repositories;
@@ -42,7 +41,17 @@ public class CampaignRepository : ICampaignRepository
       .ToListAsync();
   }
 
-  public async Task<IEnumerable<Campaign>> SearchActiveAsync(CampaignCategory? category, string? keyword)
+  public async Task<IEnumerable<Campaign>> SearchActiveAsync(CampaignCategory? category, string? keyword) =>
+    await ActiveQuery(category, keyword).ToListAsync();
+
+  public async Task<(IReadOnlyList<Campaign> Items, int TotalCount)> SearchActivePageAsync(CampaignCategory? category, string? keyword, int page, int pageSize)
+  {
+    var query = ActiveQuery(category, keyword);
+    var items = await query.Skip((page - 1) * pageSize).Take(pageSize).ToListAsync();
+    return (items, await query.CountAsync());
+  }
+
+  private IQueryable<Campaign> ActiveQuery(CampaignCategory? category, string? keyword)
   {
     var query = _context.Campaigns
       .Include(c => c.User)
@@ -60,12 +69,7 @@ public class CampaignRepository : ICampaignRepository
                                c.Description.ToLower().Contains(lowerKeyword));
     }
 
-    return await query.OrderByDescending(c => c.CreatedAt).ToListAsync();
-  }
-
-  public Task<PagedResult<Campaign>> SearchActivePageAsync(CampaignCategory? category, string? keyword, int page, int pageSize)
-  {
-    throw new NotImplementedException();
+    return query.OrderByDescending(c => c.CreatedAt);
   }
 
   public async Task AddAsync(Campaign campaign)

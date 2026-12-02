@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import AdvertisementsPage from '../AdvertisementsPage'
 import { api, ApiError } from '../../lib/api'
-import { makeAdvertisement } from '../../test/factories'
+import { makeAdvertisement, makePage } from '../../test/factories'
 
 vi.mock('../../lib/api', async orig => ({ ...(await orig<typeof import('../../lib/api')>()), api: vi.fn() }))
 const apiMock = vi.mocked(api)
@@ -14,7 +14,7 @@ const renderPage = (url = '/advertisements') => render(<MemoryRouter initialEntr
 describe('AdvertisementsPage', () => {
   beforeEach(() => {
     apiMock.mockReset()
-    apiMock.mockResolvedValue([makeAdvertisement({ id: 'a' }), makeAdvertisement({ id: 'b', availableAmount: 1 })])
+    apiMock.mockResolvedValue(makePage([makeAdvertisement({ id: 'a' }), makeAdvertisement({ id: 'b', availableAmount: 1 })]))
   })
 
   it('mostra os anúncios com a quantidade disponível', async () => {
@@ -27,7 +27,7 @@ describe('AdvertisementsPage', () => {
   })
 
   it('usa o singular quando há só um', async () => {
-    apiMock.mockResolvedValue([makeAdvertisement()])
+    apiMock.mockResolvedValue(makePage([makeAdvertisement()]))
     renderPage()
 
     expect(await screen.findByText('1 anúncio encontrado')).toBeInTheDocument()
@@ -49,7 +49,7 @@ describe('AdvertisementsPage', () => {
   })
 
   it('sem resultados mostra a mensagem e o botão de novo anúncio', async () => {
-    apiMock.mockResolvedValue([])
+    apiMock.mockResolvedValue(makePage([]))
     renderPage()
 
     expect(await screen.findByText(/Nenhum item disponível/)).toBeInTheDocument()
@@ -62,5 +62,32 @@ describe('AdvertisementsPage', () => {
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Servidor indisponível.')
     expect(screen.getByRole('button', { name: 'Tentar novamente' })).toBeInTheDocument()
+  })
+
+  it('mostra o total e navega entre as páginas', async () => {
+    apiMock.mockResolvedValue(makePage([makeAdvertisement()], { totalCount: 45, totalPages: 2 }))
+    renderPage()
+
+    expect(await screen.findByText('45 anúncios encontrados')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Página 1' })).toHaveAttribute('aria-current', 'page')
+
+    await userEvent.click(screen.getByRole('button', { name: 'Próxima página' }))
+    await waitFor(() => expect(apiMock).toHaveBeenLastCalledWith('/advertisements?page=2'))
+  })
+
+  it('trocar o filtro volta para a primeira página', async () => {
+    renderPage('/advertisements?page=3')
+    await waitFor(() => expect(apiMock).toHaveBeenCalledWith('/advertisements?page=3'))
+
+    await userEvent.click(screen.getByRole('button', { name: 'Roupas' }))
+
+    await waitFor(() => expect(apiMock).toHaveBeenLastCalledWith('/advertisements?category=Roupas'))
+  })
+
+  it('com uma página só, não mostra a paginação', async () => {
+    renderPage()
+
+    await screen.findByText('2 anúncios encontrados')
+    expect(screen.queryByRole('navigation', { name: 'Paginação' })).not.toBeInTheDocument()
   })
 })

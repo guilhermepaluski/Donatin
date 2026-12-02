@@ -1,7 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { act, renderHook } from '@testing-library/react'
+import { act, renderHook, waitFor } from '@testing-library/react'
 import { useCampaignDetails, useCampaigns, useClosestToGoalCampaigns, useDebounced } from '../useCampaigns'
 import { api } from '../api'
+import { makeCampaign, makePage } from '../../test/factories'
 
 vi.mock('../api', async orig => ({ ...(await orig<typeof import('../api')>()), api: vi.fn() }))
 const apiMock = vi.mocked(api)
@@ -9,7 +10,7 @@ const apiMock = vi.mocked(api)
 describe('useCampaigns e amigos', () => {
   beforeEach(() => {
     apiMock.mockReset()
-    apiMock.mockResolvedValue([])
+    apiMock.mockResolvedValue(makePage([]))
   })
 
   it.each([
@@ -21,6 +22,21 @@ describe('useCampaigns e amigos', () => {
     renderHook(() => useCampaigns(category, keyword))
 
     expect(apiMock).toHaveBeenCalledWith(url)
+  })
+
+  it('a página só entra na URL a partir da 2', () => {
+    renderHook(() => useCampaigns('Roupas', '', 2))
+
+    expect(apiMock).toHaveBeenCalledWith('/campaigns?category=Roupas&page=2')
+  })
+
+  it('useCampaigns devolve os itens e o total da página', async () => {
+    apiMock.mockResolvedValue(makePage([makeCampaign()], { totalCount: 31, totalPages: 2 }))
+    const { result } = renderHook(() => useCampaigns('', ''))
+
+    await waitFor(() => expect(result.current.campaigns).toHaveLength(1))
+    expect(result.current.totalCount).toBe(31)
+    expect(result.current.totalPages).toBe(2)
   })
 
   it('useCampaigns devolve lista vazia enquanto não há dados', () => {

@@ -1,4 +1,3 @@
-using Donatin.Domain.Common;
 using Donatin.Domain.Entities;
 using Donatin.Domain.Enums;
 using Donatin.Domain.Interfaces.Repositories;
@@ -28,9 +27,21 @@ public class AdvertisementRepository : IAdvertisementRepository
       .OrderByDescending(l => l.CreatedAt)
       .ToListAsync();
 
-  public Task<PagedResult<Advertisement>> SearchAvailablePageAsync(CampaignCategory? category, string? keyword, int page, int pageSize)
+  public async Task<(IReadOnlyList<Advertisement> Items, int TotalCount)> SearchAvailablePageAsync(CampaignCategory? category, string? keyword, int page, int pageSize)
   {
-    throw new NotImplementedException();
+    var query = WithOwner().Where(l => l.IsActive && l.DeliveredAmount < l.Quantity);
+
+    if (category.HasValue)
+      query = query.Where(l => l.Category == category);
+
+    if (!string.IsNullOrEmpty(keyword))
+    {
+      var term = keyword.ToLower();
+      query = query.Where(l => l.Title.ToLower().Contains(term) || l.Item.ToLower().Contains(term) || l.Description.ToLower().Contains(term));
+    }
+
+    var items = await query.OrderByDescending(l => l.CreatedAt).Skip((page - 1) * pageSize).Take(pageSize).ToListAsync();
+    return (items, await query.CountAsync());
   }
 
   public async Task AddAsync(Advertisement advertisement)

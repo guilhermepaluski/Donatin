@@ -1,7 +1,6 @@
 using Donatin.Api.Controllers;
 using Donatin.Api.DTOs;
 using Donatin.Api.DTOs.CampaignDTOs;
-using Donatin.Domain.Common;
 using Donatin.Domain.Entities;
 using Donatin.Domain.Enums;
 using Donatin.Domain.Interfaces.Repositories;
@@ -59,7 +58,7 @@ public class CampaignsControllerTests
   public async Task GetActive_RepassaFiltrosEPaginaERetornaAPagina()
   {
     _campaigns.Setup(r => r.SearchActivePageAsync(CampaignCategory.Roupas, "agasalho", 2, 30))
-      .ReturnsAsync(new PagedResult<Campaign>([TestData.Campaign(), TestData.Campaign()], 32));
+      .ReturnsAsync(([TestData.Campaign(), TestData.Campaign()], 32));
 
     var result = await ControllerWithoutLogin().GetActive(CampaignCategory.Roupas, "agasalho", 2, 30);
 
@@ -77,7 +76,7 @@ public class CampaignsControllerTests
   public async Task GetActive_PaginaOuTamanhoForaDoLimite_AjustaOsValores(int page, int pageSize, int expectedPage, int expectedPageSize)
   {
     _campaigns.Setup(r => r.SearchActivePageAsync(null, null, It.IsAny<int>(), It.IsAny<int>()))
-      .ReturnsAsync(new PagedResult<Campaign>([], 0));
+      .ReturnsAsync(([], 0));
 
     await ControllerWithoutLogin().GetActive(null, null, page, pageSize);
 
