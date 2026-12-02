@@ -20,12 +20,12 @@ const idle = 'border-neutral-300 bg-white text-neutral-700 hover:border-primary 
 const current = 'border-primary bg-primary text-white'
 
 export function Pagination({ page, totalPages, onChange }: Props) {
-  if (totalPages <= 1)
+  if (totalPages <= 1 && page <= 1)
     return null
 
   return (
     <nav aria-label="Paginação" className="flex flex-wrap items-center justify-center gap-2">
-      <button type="button" aria-label="Página anterior" disabled={page <= 1} onClick={() => onChange(page - 1)} className={`${button} ${idle}`}>
+      <button type="button" aria-label="Página anterior" disabled={page <= 1} onClick={() => onChange(Math.min(page - 1, Math.max(totalPages, 1)))} className={`${button} ${idle}`}>
         <ChevronLeft size={18} aria-hidden />
       </button>
 

@@ -203,7 +203,7 @@ export default function CreateCampaignPage({ campaign }: { campaign?: Campaign }
         </section>
 
         {/* meta e prazo */}
-        <div className='flex gap-6'>
+        <div className='flex flex-col gap-6 md:flex-row'>
           <section className={card}>
             <h2 className="text-lg font-bold text-dark">Meta e prazo</h2>
             <div className="grid gap-4 sm:grid-cols-2">

@@ -120,4 +120,13 @@ describe('AppLayout', () => {
 
     expect(screen.queryByRole('navigation', { name: 'Menu' })).toBeNull()
   })
+
+  it('menu ☰: fecha ao clicar na logo', async () => {
+    renderLayout()
+    await userEvent.click(screen.getByRole('button', { name: 'Abrir menu' }))
+
+    await userEvent.click(within(screen.getByRole('banner')).getByRole('link', { name: 'Donatin' }))
+
+    expect(screen.queryByRole('navigation', { name: 'Menu' })).toBeNull()
+  })
 })

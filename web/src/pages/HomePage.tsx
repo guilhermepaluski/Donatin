@@ -29,7 +29,7 @@ export default function HomePage() {
           <p className="text-sm font-bold tracking-widest text-white/80">
             {firstName ? `Olá, ${firstName}! 👋` : 'Bem-vindo ao Donatin! 👋'}
           </p>
-          <h1 className="mt-4 text-4xl font-extrabold leading-[0.95] tracking-tight sm:text-6xl lg:text-7xl">
+          <h1 className="mt-4 text-3xl font-extrabold leading-[0.95] tracking-tight sm:text-6xl lg:text-7xl">
             Pequenos gestos.<br />Grandes transformações.
           </h1>
           <p className="mt-6 max-w-xl text-lg text-white/70">

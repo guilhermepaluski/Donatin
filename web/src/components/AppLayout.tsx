@@ -41,7 +41,7 @@ export default function AppLayout() {
             {menuOpen ? <X aria-hidden /> : <Menu aria-hidden />}
           </button>
 
-          <NavLink to="/" className="flex items-center gap-2 text-xl font-extrabold text-dark">
+          <NavLink to="/" onClick={() => setMenuOpen(false)} className="flex items-center gap-2 text-xl font-extrabold text-dark">
             <HandHeart aria-hidden /> <span className="hidden sm:inline">Donatin</span>
           </NavLink>
 
@@ -80,7 +80,7 @@ export default function AppLayout() {
         )}
       </header>
 
-      <main className="mx-auto max-w-8xl px-8 py-8">
+      <main className="mx-auto max-w-8xl px-4 py-8 sm:px-8">
         <Outlet />
       </main>
 

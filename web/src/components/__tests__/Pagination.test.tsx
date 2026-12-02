@@ -35,6 +35,24 @@ describe('Pagination', () => {
     expect(onChange.mock.calls).toEqual([[1], [3], [3]])
   })
 
+  it('numa página além da última, continua aparecendo e "anterior" leva para a última', async () => {
+    const onChange = vi.fn()
+    render(<Pagination page={5} totalPages={2} onChange={onChange} />)
+
+    await userEvent.click(screen.getByRole('button', { name: 'Página anterior' }))
+
+    expect(onChange).toHaveBeenCalledWith(2)
+  })
+
+  it('sem resultados numa página além da primeira, deixa voltar para a 1', async () => {
+    const onChange = vi.fn()
+    render(<Pagination page={3} totalPages={0} onChange={onChange} />)
+
+    await userEvent.click(screen.getByRole('button', { name: 'Página anterior' }))
+
+    expect(onChange).toHaveBeenCalledWith(1)
+  })
+
   it.each([
     [1, 3, '1 2 3'],
     [1, 10, '1 2 ... 10'],
