@@ -1,69 +1,83 @@
+import { useRef, useState } from 'react'
 import { Link, NavLink, Outlet } from 'react-router-dom'
-import { HandHeart } from 'lucide-react'
+import { HandHeart, Menu, X } from 'lucide-react'
 import { useAuth } from '../auth/AuthContext'
+import { useDismiss } from '../lib/useDismiss'
 import { NotificationBell } from './NotificationBell'
 import { UserMenu } from './UserMenu'
+
+const links = [
+  { to: '/', label: 'Início', end: true },
+  { to: '/campaigns', label: 'Campanhas', end: false },
+  { to: '/advertisements', label: 'Anúncios', end: false },
+  { to: '/institutions', label: 'Instituições', end: false },
+]
+
+const linkClass = ({ isActive }: { isActive: boolean }) =>
+  `rounded-full px-4 py-2 text-sm font-medium transition ${
+    isActive ? 'bg-primary text-white' : 'text-neutral-700 hover:bg-neutral-100'
+  }`
 
 // menu de cima + o conteúdo da página (Outlet) embaixo
 export default function AppLayout() {
   const { user, loading } = useAuth()
 
-  // "Doações" (minhas doações) só aparece para quem está logado
-  const links = [
-    { to: '/', label: 'Início', end: true },
-    { to: '/campaigns', label: 'Campanhas', end: false },
-    { to: '/advertisements', label: 'Anúncios', end: false },
-    { to: '/institutions', label: 'Instituições', end: false },
-    { to: '/my-donations', label: 'Doações', end: false },
-  ]
+  const [menuOpen, setMenuOpen] = useState(false)
+  const headerRef = useRef<HTMLElement>(null)
+  useDismiss(headerRef, menuOpen, setMenuOpen)
 
   return (
     <div className="min-h-screen">
-      <header className="sticky top-0 z-10 border-b border-neutral-200 bg-white">
-        <div className="mx-auto flex h-16 items-center gap-4 px-15">
+      <header ref={headerRef} className="sticky top-0 z-10 border-b border-neutral-200 bg-white">
+        <div className="mx-auto flex h-16 items-center gap-2 px-4 lg:gap-4 lg:px-15">
+          <button
+            type="button"
+            aria-label={menuOpen ? 'Fechar menu' : 'Abrir menu'}
+            aria-expanded={menuOpen}
+            aria-controls="mobile-menu"
+            onClick={() => setMenuOpen(o => !o)}
+            className="grid size-10 cursor-pointer place-items-center rounded-full text-dark hover:bg-neutral-100 lg:hidden"
+          >
+            {menuOpen ? <X aria-hidden /> : <Menu aria-hidden />}
+          </button>
+
           <NavLink to="/" className="flex items-center gap-2 text-xl font-extrabold text-dark">
             <HandHeart aria-hidden /> <span className="hidden sm:inline">Donatin</span>
           </NavLink>
 
-        <div className="mx-auto flex h-16 items-center gap-4 px-15">
-          <nav aria-label="Principal" className="flex flex-1 items-center gap-1">
+          <nav aria-label="Principal" className="mx-auto hidden items-center gap-1 lg:flex">
+            {links.map(l => <NavLink key={l.to} to={l.to} end={l.end} className={linkClass}>{l.label}</NavLink>)}
+          </nav>
+
+          {/* lado direito: some enquanto confere o token salvo, para não piscar "Entrar" */}
+          <div className="ml-auto flex items-center gap-2 lg:ml-0">
+            {!loading && (user ? (
+              <>
+                <NotificationBell />
+                <UserMenu />
+              </>
+            ) : (
+              <>
+                <Link to="/login" className="rounded-full px-4 py-2 text-sm font-medium text-neutral-700 hover:bg-neutral-100">
+                  Entrar
+                </Link>
+                <Link to="/register" className="rounded-full bg-primary px-4 py-2 text-sm font-bold text-white hover:brightness-95">
+                  Cadastre-se
+                </Link>
+              </>
+            ))}
+          </div>
+        </div>
+
+        {menuOpen && (
+          <nav id="mobile-menu" aria-label="Menu" className="flex flex-col gap-1 border-t border-neutral-200 px-4 py-3 lg:hidden">
             {links.map(l => (
-              <NavLink
-                key={l.to}
-                to={l.to}
-                end={l.end}
-                className={({ isActive }) =>
-                  `rounded-full px-4 py-2 text-sm font-medium transition ${
-                    isActive ? 'bg-primary text-white' : 'text-neutral-700 hover:bg-neutral-100'
-                  }`
-                }
-              >
+              <NavLink key={l.to} to={l.to} end={l.end} onClick={() => setMenuOpen(false)} className={linkClass}>
                 {l.label}
               </NavLink>
             ))}
           </nav>
-        </div>
-
-          {/* lado direito: some enquanto confere o token salvo, para não piscar "Entrar" */}
-          {!loading && (user ? (
-            <>
-              {/* Notification */}
-              <NotificationBell />
-
-              {/* User menu */}
-              <UserMenu />
-            </>
-          ) : (
-            <div className="flex items-center gap-2">
-              <Link to="/login" className="rounded-full px-4 py-2 text-sm font-medium text-neutral-700 hover:bg-neutral-100">
-                Entrar
-              </Link>
-              <Link to="/register" className="rounded-full bg-primary px-4 py-2 text-sm font-bold text-white hover:brightness-95">
-                Cadastre-se
-              </Link>
-            </div>
-          ))}
-        </div>
+        )}
       </header>
 
       <main className="mx-auto max-w-8xl px-8 py-8">

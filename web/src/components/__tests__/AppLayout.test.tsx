@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import { render, screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import AppLayout from '../AppLayout'
 import { makeUser } from '../../test/factories'
@@ -88,5 +89,35 @@ describe('AppLayout', () => {
 
     expect(within(screen.getByRole('navigation', { name: 'Principal' })).getByRole('link', { name: 'Anúncios' }))
       .toHaveAttribute('href', '/advertisements')
+  })
+
+  it('"Doações" não fica no menu de cima (está no menu do usuário)', () => {
+    renderLayout()
+
+    expect(within(screen.getByRole('navigation', { name: 'Principal' })).queryByRole('link', { name: 'Doações' })).toBeNull()
+  })
+
+  it('menu ☰: abre com os links e fecha ao escolher uma página', async () => {
+    renderLayout()
+    expect(screen.queryByRole('navigation', { name: 'Menu' })).toBeNull()
+
+    await userEvent.click(screen.getByRole('button', { name: 'Abrir menu' }))
+
+    const menu = within(screen.getByRole('navigation', { name: 'Menu' }))
+    expect(menu.getAllByRole('link').map(l => l.textContent)).toEqual(['Início', 'Campanhas', 'Anúncios', 'Instituições'])
+    expect(screen.getByRole('button', { name: 'Fechar menu' })).toHaveAttribute('aria-expanded', 'true')
+
+    await userEvent.click(menu.getByRole('link', { name: 'Anúncios' }))
+
+    expect(screen.queryByRole('navigation', { name: 'Menu' })).toBeNull()
+  })
+
+  it('menu ☰: fecha com Esc', async () => {
+    renderLayout()
+    await userEvent.click(screen.getByRole('button', { name: 'Abrir menu' }))
+
+    await userEvent.keyboard('{Escape}')
+
+    expect(screen.queryByRole('navigation', { name: 'Menu' })).toBeNull()
   })
 })
