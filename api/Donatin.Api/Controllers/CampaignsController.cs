@@ -1,3 +1,4 @@
+using Donatin.Api.DTOs;
 using Donatin.Api.DTOs.CampaignDTOs;
 using Donatin.Domain.Entities;
 using Donatin.Domain.Interfaces.Repositories;
@@ -20,11 +21,9 @@ public class CampaignsController : ControllerBase
   }
 
   [HttpGet] // GET All (pega todas as campanhas ativas (e se baseia na categoria de cada uma))
-  public async Task<ActionResult<IEnumerable<CampaignResponseDTO>>> GetActive([FromQuery] CampaignCategory? category, [FromQuery] string? keyword)
+  public Task<ActionResult<PagedResponseDTO<CampaignResponseDTO>>> GetActive([FromQuery] CampaignCategory? category, [FromQuery] string? keyword, [FromQuery] int page = 1, [FromQuery] int pageSize = PagedResponseDTO<CampaignResponseDTO>.DefaultPageSize)
   {
-    var campaigns = await _campaignRepository.SearchActiveAsync(category, keyword);
-    var response = campaigns.Select(CampaignResponseDTO.FromEntity);
-    return Ok(response);
+    throw new NotImplementedException();
   }
 
   [HttpGet("{id}")] // GET campanha pelo id

@@ -29,7 +29,7 @@ public class AdvertisementRepositoryTests
   }
 
   [Fact]
-  public async Task SearchAvailableAsync_NaoTrazEncerradosNemEsgotados()
+  public async Task SearchAvailablePageAsync_NaoTrazEncerradosNemEsgotados()
   {
     var available = TestData.Advertisement(quantity: 2);
     var closed = TestData.Advertisement();
@@ -39,15 +39,16 @@ public class AdvertisementRepositoryTests
     await Seed(available, closed, soldOut);
 
     await using var context = NewContext();
-    var result = await new AdvertisementRepository(context).SearchAvailableAsync(null, null);
+    var result = await new AdvertisementRepository(context).SearchAvailablePageAsync(null, null, 1, 30);
 
-    var found = Assert.Single(result);
+    var found = Assert.Single(result.Items);
+    Assert.Equal(1, result.TotalCount);
     Assert.Equal(available.Id, found.Id);
     Assert.Equal("Maria", found.User!.Name); // o dono vem junto (Include)
   }
 
   [Fact]
-  public async Task SearchAvailableAsync_FiltraPorCategoriaEPalavraChave()
+  public async Task SearchAvailablePageAsync_FiltraPorCategoriaEPalavraChave()
   {
     var chair = TestData.Advertisement(); // categoria Lazer, item "cadeira de rodas"
     var other = new Advertisement("Kit de higiene", "Sabonetes", CampaignCategory.Higiene, "kits", 3, ReceiveOption.Entrega, Guid.NewGuid(), null);
@@ -56,8 +57,23 @@ public class AdvertisementRepositoryTests
     await using var context = NewContext();
     var repository = new AdvertisementRepository(context);
 
-    Assert.Equal(other.Id, Assert.Single(await repository.SearchAvailableAsync(CampaignCategory.Higiene, null)).Id);
-    Assert.Equal(chair.Id, Assert.Single(await repository.SearchAvailableAsync(null, "RODAS")).Id);
+    Assert.Equal(other.Id, Assert.Single((await repository.SearchAvailablePageAsync(CampaignCategory.Higiene, null, 1, 30)).Items).Id);
+    Assert.Equal(chair.Id, Assert.Single((await repository.SearchAvailablePageAsync(null, "RODAS", 1, 30)).Items).Id);
+  }
+
+  [Fact]
+  public async Task SearchAvailablePageAsync_TrazAPaginaPedidaDosMaisRecentesEOTotal()
+  {
+    var advertisements = Enumerable.Range(0, 5).Select(_ => TestData.Advertisement()).ToArray();
+    for (var i = 0; i < advertisements.Length; i++)
+      TestData.SetPrivate(advertisements[i], "CreatedAt", DateTime.UtcNow.AddDays(-i)); // [0] é o mais recente
+    await Seed(advertisements);
+
+    await using var context = NewContext();
+    var result = await new AdvertisementRepository(context).SearchAvailablePageAsync(null, null, 2, 2);
+
+    Assert.Equal([advertisements[2].Id, advertisements[3].Id], result.Items.Select(a => a.Id));
+    Assert.Equal(5, result.TotalCount);
   }
 
   [Fact]

@@ -1,3 +1,4 @@
+using Donatin.Domain.Common;
 using Donatin.Domain.Entities;
 using Donatin.Domain.Enums;
 using Donatin.Domain.Interfaces.Repositories;
@@ -60,6 +61,11 @@ public class CampaignRepository : ICampaignRepository
     }
 
     return await query.OrderByDescending(c => c.CreatedAt).ToListAsync();
+  }
+
+  public Task<PagedResult<Campaign>> SearchActivePageAsync(CampaignCategory? category, string? keyword, int page, int pageSize)
+  {
+    throw new NotImplementedException();
   }
 
   public async Task AddAsync(Campaign campaign)

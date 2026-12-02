@@ -1,3 +1,5 @@
+using Donatin.Domain.Entities;
+using Donatin.Domain.Enums;
 using Donatin.Infrastructure.Data;
 using Donatin.Infrastructure.Repositories;
 using Donatin.Tests.Helpers;
@@ -35,5 +37,53 @@ public class CampaignRepositoryTests
     var found = Assert.Single(result);
     Assert.NotNull(found.User); // nome e cidade do dono aparecem no card da campanha
     Assert.Equal("Maria", found.User!.Name);
+  }
+
+  private async Task Seed(params Campaign[] campaigns)
+  {
+    var owner = TestData.User();
+    await using var seed = NewContext();
+    seed.Users.Add(owner);
+    foreach (var campaign in campaigns)
+    {
+      TestData.SetPrivate(campaign, "UserId", owner.Id);
+      seed.Campaigns.Add(campaign);
+    }
+    await seed.SaveChangesAsync();
+  }
+
+  [Fact]
+  public async Task SearchActivePageAsync_TrazAPaginaPedidaDasMaisRecentesEOTotal()
+  {
+    var campaigns = Enumerable.Range(0, 5).Select(_ => TestData.Campaign()).ToArray();
+    for (var i = 0; i < campaigns.Length; i++)
+      TestData.SetPrivate(campaigns[i], "CreatedAt", DateTime.UtcNow.AddDays(-i)); // [0] é a mais recente
+    var closed = TestData.Campaign();
+    closed.CloseCampaign();
+    await Seed([.. campaigns, closed]);
+
+    await using var context = NewContext();
+    var result = await new CampaignRepository(context).SearchActivePageAsync(null, null, 2, 2);
+
+    Assert.Equal([campaigns[2].Id, campaigns[3].Id], result.Items.Select(c => c.Id));
+    Assert.Equal(5, result.TotalCount); // a encerrada não conta
+    Assert.Equal("Maria", result.Items[0].User!.Name);
+  }
+
+  [Fact]
+  public async Task SearchActivePageAsync_FiltraPorCategoriaEPalavraChave()
+  {
+    var coats = TestData.Campaign(); // categoria Roupas, título "Agasalhos para o inverno"
+    var food = new Campaign("Ração para o abrigo", "Arrecadação de ração", CampaignCategory.Animais, "ração", 10, ReceiveOption.Coleta, Guid.NewGuid(), null, TestData.Future,
+      "89201000", "Rua XV", "Centro", "100", null, "Joinville", "SC");
+    await Seed(coats, food);
+
+    await using var context = NewContext();
+    var repository = new CampaignRepository(context);
+
+    var byCategory = await repository.SearchActivePageAsync(CampaignCategory.Animais, null, 1, 30);
+    Assert.Equal(food.Id, Assert.Single(byCategory.Items).Id);
+    Assert.Equal(1, byCategory.TotalCount);
+    Assert.Equal(coats.Id, Assert.Single((await repository.SearchActivePageAsync(null, "INVERNO", 1, 30)).Items).Id);
   }
 }

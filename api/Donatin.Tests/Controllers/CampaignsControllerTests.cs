@@ -1,5 +1,7 @@
 using Donatin.Api.Controllers;
+using Donatin.Api.DTOs;
 using Donatin.Api.DTOs.CampaignDTOs;
+using Donatin.Domain.Common;
 using Donatin.Domain.Entities;
 using Donatin.Domain.Enums;
 using Donatin.Domain.Interfaces.Repositories;
@@ -54,15 +56,32 @@ public class CampaignsControllerTests
   // ---------- GETs públicos ----------
 
   [Fact]
-  public async Task GetActive_RetornaAsCampanhasDoRepositorio()
+  public async Task GetActive_RepassaFiltrosEPaginaERetornaAPagina()
   {
-    _campaigns.Setup(r => r.SearchActiveAsync(CampaignCategory.Roupas, "agasalho"))
-      .ReturnsAsync([TestData.Campaign(), TestData.Campaign()]);
+    _campaigns.Setup(r => r.SearchActivePageAsync(CampaignCategory.Roupas, "agasalho", 2, 30))
+      .ReturnsAsync(new PagedResult<Campaign>([TestData.Campaign(), TestData.Campaign()], 32));
 
-    var result = await ControllerWithoutLogin().GetActive(CampaignCategory.Roupas, "agasalho");
+    var result = await ControllerWithoutLogin().GetActive(CampaignCategory.Roupas, "agasalho", 2, 30);
 
-    var ok = Assert.IsType<OkObjectResult>(result.Result);
-    Assert.Equal(2, Assert.IsAssignableFrom<IEnumerable<CampaignResponseDTO>>(ok.Value).Count());
+    var dto = Assert.IsType<PagedResponseDTO<CampaignResponseDTO>>(Assert.IsType<OkObjectResult>(result.Result).Value);
+    Assert.Equal(2, dto.Items.Count());
+    Assert.Equal(2, dto.Page);
+    Assert.Equal(30, dto.PageSize);
+    Assert.Equal(32, dto.TotalCount);
+    Assert.Equal(2, dto.TotalPages);
+  }
+
+  [Theory]
+  [InlineData(0, 0, 1, 1)]
+  [InlineData(-3, 500, 1, 50)]
+  public async Task GetActive_PaginaOuTamanhoForaDoLimite_AjustaOsValores(int page, int pageSize, int expectedPage, int expectedPageSize)
+  {
+    _campaigns.Setup(r => r.SearchActivePageAsync(null, null, It.IsAny<int>(), It.IsAny<int>()))
+      .ReturnsAsync(new PagedResult<Campaign>([], 0));
+
+    await ControllerWithoutLogin().GetActive(null, null, page, pageSize);
+
+    _campaigns.Verify(r => r.SearchActivePageAsync(null, null, expectedPage, expectedPageSize), Times.Once);
   }
 
   [Fact]

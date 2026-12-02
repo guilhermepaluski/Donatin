@@ -1,3 +1,4 @@
+using Donatin.Api.DTOs;
 using Donatin.Api.DTOs.AdvertisementDTOs;
 using Donatin.Domain.Entities;
 using Donatin.Domain.Enums;
@@ -27,10 +28,9 @@ public class AdvertisementsController : ControllerBase
   }
 
   [HttpGet] // GET anúncios com item disponível (filtro por categoria e palavra-chave)
-  public async Task<ActionResult<IEnumerable<AdvertisementResponseDTO>>> GetAvailable([FromQuery] CampaignCategory? category, [FromQuery] string? keyword)
+  public Task<ActionResult<PagedResponseDTO<AdvertisementResponseDTO>>> GetAvailable([FromQuery] CampaignCategory? category, [FromQuery] string? keyword, [FromQuery] int page = 1, [FromQuery] int pageSize = PagedResponseDTO<AdvertisementResponseDTO>.DefaultPageSize)
   {
-    var advertisements = await _advertisementRepository.SearchAvailableAsync(category, keyword);
-    return Ok(advertisements.Select(AdvertisementResponseDTO.FromEntity));
+    throw new NotImplementedException();
   }
 
   [HttpGet("{id:guid}")] // GET anúncio pelo id
