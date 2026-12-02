@@ -30,7 +30,7 @@ public class AdvertisementsController : ControllerBase
   [HttpGet] // GET anúncios com item disponível (filtro por categoria e palavra-chave)
   public async Task<ActionResult<PagedResponseDTO<AdvertisementResponseDTO>>> GetAvailable([FromQuery] CampaignCategory? category, [FromQuery] string? keyword, [FromQuery] int page = 1, [FromQuery] int pageSize = PagedResponseDTO<AdvertisementResponseDTO>.DefaultPageSize)
   {
-    page = Math.Max(page, 1);
+    page = Math.Clamp(page, 1, PagedResponseDTO<AdvertisementResponseDTO>.MaxPage);
     pageSize = Math.Clamp(pageSize, 1, PagedResponseDTO<AdvertisementResponseDTO>.MaxPageSize);
 
     var result = await _advertisementRepository.SearchAvailablePageAsync(category, keyword, page, pageSize);

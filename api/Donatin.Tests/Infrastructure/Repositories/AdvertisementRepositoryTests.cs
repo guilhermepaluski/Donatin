@@ -102,4 +102,20 @@ public class AdvertisementRepositoryTests
     Assert.Equal("Maria", saved.User!.Name);
     Assert.Single(await repo.GetAdvertisementByUserIdAsync(owner.Id));
   }
+
+  [Fact]
+  public async Task SearchAvailablePageAsync_MesmaDataDeCriacao_DesempataPeloId()
+  {
+    var createdAt = DateTime.UtcNow;
+    var advertisements = Enumerable.Range(0, 4).Select(_ => TestData.Advertisement()).ToArray();
+    foreach (var item in advertisements)
+      TestData.SetPrivate(item, "CreatedAt", createdAt);
+    await Seed(advertisements);
+
+    await using var context = NewContext();
+    var first = await new AdvertisementRepository(context).SearchAvailablePageAsync(null, null, 1, 2);
+    var second = await new AdvertisementRepository(context).SearchAvailablePageAsync(null, null, 2, 2);
+
+    Assert.Equal(advertisements.Select(a => a.Id).Order(), first.Items.Concat(second.Items).Select(a => a.Id));
+  }
 }

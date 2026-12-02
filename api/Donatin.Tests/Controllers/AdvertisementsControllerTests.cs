@@ -75,6 +75,7 @@ public class AdvertisementsControllerTests
   [Theory]
   [InlineData(0, 0, 1, 1)]
   [InlineData(-3, 500, 1, 50)]
+  [InlineData(50_000_000, 30, 100_000, 30)]
   public async Task GetAvailable_PaginaOuTamanhoForaDoLimite_AjustaOsValores(int page, int pageSize, int expectedPage, int expectedPageSize)
   {
     _advertisements.Setup(r => r.SearchAvailablePageAsync(null, null, It.IsAny<int>(), It.IsAny<int>()))

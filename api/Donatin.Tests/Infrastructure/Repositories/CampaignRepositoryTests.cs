@@ -86,4 +86,20 @@ public class CampaignRepositoryTests
     Assert.Equal(1, byCategory.TotalCount);
     Assert.Equal(coats.Id, Assert.Single((await repository.SearchActivePageAsync(null, "INVERNO", 1, 30)).Items).Id);
   }
+
+  [Fact]
+  public async Task SearchActivePageAsync_MesmaDataDeCriacao_DesempataPeloId()
+  {
+    var createdAt = DateTime.UtcNow;
+    var campaigns = Enumerable.Range(0, 4).Select(_ => TestData.Campaign()).ToArray();
+    foreach (var item in campaigns)
+      TestData.SetPrivate(item, "CreatedAt", createdAt);
+    await Seed(campaigns);
+
+    await using var context = NewContext();
+    var first = await new CampaignRepository(context).SearchActivePageAsync(null, null, 1, 2);
+    var second = await new CampaignRepository(context).SearchActivePageAsync(null, null, 2, 2);
+
+    Assert.Equal(campaigns.Select(c => c.Id).Order(), first.Items.Concat(second.Items).Select(c => c.Id));
+  }
 }

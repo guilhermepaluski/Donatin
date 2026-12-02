@@ -69,7 +69,7 @@ public class CampaignRepository : ICampaignRepository
                                c.Description.ToLower().Contains(lowerKeyword));
     }
 
-    return query.OrderByDescending(c => c.CreatedAt);
+    return query.OrderByDescending(c => c.CreatedAt).ThenBy(c => c.Id);
   }
 
   public async Task AddAsync(Campaign campaign)

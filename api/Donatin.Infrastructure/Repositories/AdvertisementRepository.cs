@@ -40,7 +40,7 @@ public class AdvertisementRepository : IAdvertisementRepository
       query = query.Where(l => l.Title.ToLower().Contains(term) || l.Item.ToLower().Contains(term) || l.Description.ToLower().Contains(term));
     }
 
-    var items = await query.OrderByDescending(l => l.CreatedAt).Skip((page - 1) * pageSize).Take(pageSize).ToListAsync();
+    var items = await query.OrderByDescending(l => l.CreatedAt).ThenBy(l => l.Id).Skip((page - 1) * pageSize).Take(pageSize).ToListAsync();
     return (items, await query.CountAsync());
   }
 
