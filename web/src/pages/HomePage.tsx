@@ -67,7 +67,7 @@ export default function HomePage() {
       {/* categories */}
       <section aria-labelledby="categorias">
         <h2 id="categorias" className={`mb-6 ${sectionTitle}`}>Categorias</h2>
-        <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
+        <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
           {CATEGORIES.map(({ value, label, icon: Icon }) => (
             <li key={value}>
               <Link

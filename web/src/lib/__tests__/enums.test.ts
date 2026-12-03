@@ -4,8 +4,8 @@ import { STATUS, STATUS_LIST } from '../donationsEnums'
 import type { CampaignCategory } from '../../types'
 
 describe('campaignsEnums', () => {
-  it('tem as 5 categorias da API', () => {
-    expect(CATEGORIES.map(c => c.value)).toEqual(['Animais', 'Educacao', 'Roupas', 'Higiene', 'Lazer'])
+  it('tem as 6 categorias da API', () => {
+    expect(CATEGORIES.map(c => c.value)).toEqual(['Animais', 'Educacao', 'Roupas', 'Higiene', 'Lazer', 'Outros'])
   })
 
   it('categoryLabel mostra o nome com acento', () => {

@@ -22,7 +22,7 @@ const required = (msg: string) => z.string().trim().min(1, msg)
 const schema = z.object({
   title: required('Informe o título do anúncio.').min(3, 'Use no mínimo 3 caracteres.').max(100, 'Use no máximo 100 caracteres.'),
   description: required('Descreva o item.').max(2000, 'Use no máximo 2000 caracteres.'),
-  category: z.enum(['Animais', 'Educacao', 'Roupas', 'Higiene', 'Lazer'], { error: 'Selecione uma categoria.' }),
+  category: z.enum(['Animais', 'Educacao', 'Roupas', 'Higiene', 'Lazer', 'Outros'], { error: 'Selecione uma categoria.' }),
   item: required('Informe qual é o item.').min(3, 'Use no mínimo 3 caracteres.').max(50, 'Use no máximo 50 caracteres.'),
   quantity: z.number({ error: 'Informe a quantidade.' }).positive('A quantidade deve ser maior que zero.'),
   receiveOption: z.enum(['Coleta', 'Entrega', 'ColetaOuEntrega']),

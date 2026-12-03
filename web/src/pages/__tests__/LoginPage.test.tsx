@@ -25,11 +25,27 @@ describe('LoginPage', () => {
     renderPage()
 
     await userEvent.type(screen.getByLabelText(/e-mail/i), 'maria@email.com')
-    await userEvent.type(screen.getByLabelText(/senha/i), '123456')
+    await userEvent.type(screen.getByLabelText('Senha'), '123456')
     await userEvent.click(screen.getByRole('button', { name: /entrar/i }))
 
     expect(await screen.findByText('E-mail ou senha inválidos.')).toBeInTheDocument()
     expect(login).toHaveBeenCalledWith({ email: 'maria@email.com', password: '123456' })
+  })
+
+  it('o olhinho mostra e esconde a senha sem enviar o formulário', async () => {
+    login.mockClear()
+    renderPage()
+    const field = screen.getByLabelText('Senha')
+    await userEvent.type(field, '123456')
+    expect(field).toHaveAttribute('type', 'password')
+
+    await userEvent.click(screen.getByRole('button', { name: 'Mostrar senha' }))
+    expect(field).toHaveAttribute('type', 'text')
+    expect(field).toHaveValue('123456')
+
+    await userEvent.click(screen.getByRole('button', { name: 'Esconder senha' }))
+    expect(field).toHaveAttribute('type', 'password')
+    expect(login).not.toHaveBeenCalled()
   })
 
   it('tem o link "Esqueci minha senha" (RF03)', () => {

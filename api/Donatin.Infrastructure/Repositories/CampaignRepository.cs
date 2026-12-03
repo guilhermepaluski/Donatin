@@ -55,7 +55,7 @@ public class CampaignRepository : ICampaignRepository
   {
     var query = _context.Campaigns
       .Include(c => c.User)
-      .Where(c => c.IsActive && c.ConclusionDate > DateTime.UtcNow);
+      .Where(c => c.IsActive && c.ConclusionDate > DateTime.UtcNow && c.CurrentAmount < c.GoalAmount);
       
     if (category.HasValue)
     {

@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { act, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { MemoryRouter, Route, Routes } from 'react-router-dom'
+import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom'
 import { NotificationBell } from '../NotificationBell'
 import { api, ApiError } from '../../lib/api'
 import { routeApi, type Routes as ApiRoutes } from '../../test/apiMock'
@@ -10,6 +10,10 @@ import { makeNotification } from '../../test/factories'
 vi.mock('../../lib/api', async orig => ({ ...(await orig<typeof import('../../lib/api')>()), api: vi.fn() }))
 const apiMock = vi.mocked(api)
 
+function AdvertisementsStub() {
+  return <p>Página de pedidos{useLocation().search}</p>
+}
+
 function renderBell(routes: ApiRoutes) {
   routeApi(apiMock, routes)
   render(
@@ -17,6 +21,7 @@ function renderBell(routes: ApiRoutes) {
       <Routes>
         <Route path="/" element={<NotificationBell />} />
         <Route path="/my-donations" element={<p>Página de doações</p>} />
+        <Route path="/my-advertisements" element={<AdvertisementsStub />} />
       </Routes>
     </MemoryRouter>,
   )
@@ -86,6 +91,25 @@ describe('NotificationBell', () => {
 
     expect(markRead).toHaveBeenCalled()
     expect(await screen.findByText('Página de doações')).toBeInTheDocument()
+  })
+
+  it.each([
+    ['DoacaoRecebida', '?tab=received'],
+    ['Reagendado', '?tab=received'],
+    ['DoacaoConcluida', '?tab=received'],
+    ['Lembrete', ''],
+    ['ReagendamentoSolicitado', ''],
+    ['DoacaoCancelada', ''],
+  ] as const)('notificação de anúncio (%s) vai para os pedidos%s', async (type, search) => {
+    renderBell({
+      'GET /notifications/unread-count': 0,
+      'GET /notifications/mine': [makeNotification({ type, read: true, content: 'Pedido', donationId: null, itemRequestId: 'req-1' })],
+    })
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Notificações' }))
+    await userEvent.click(await screen.findByText('Pedido'))
+
+    expect(await screen.findByText(`Página de pedidos${search}`)).toBeInTheDocument()
   })
 
   it('clicar numa já lida não chama a API de novo', async () => {

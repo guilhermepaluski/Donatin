@@ -19,6 +19,14 @@ const ICONS: Record<NotificationType, LucideIcon> = {
   DoacaoEditada: Pencil,
 }
 
+const OWNER_TYPES: NotificationType[] = ['DoacaoRecebida', 'Reagendado', 'DoacaoConcluida']
+
+function destination(n: AppNotification) {
+  if (!n.itemRequestId)
+    return '/my-donations'
+  return OWNER_TYPES.includes(n.type) ? '/my-advertisements?tab=received' : '/my-advertisements'
+}
+
 const formatDate = (iso: string) =>
   new Date(iso).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })
 
@@ -43,7 +51,7 @@ export function NotificationBell() {
     if (!n.read) await api(`/notifications/${n.id}/read`, { method: 'POST' }).catch(() => {})
     setOpen(false)
     count.reload()
-    void navigate('/my-donations')
+    void navigate(destination(n))
   }
 
   async function readAllNotifications() {

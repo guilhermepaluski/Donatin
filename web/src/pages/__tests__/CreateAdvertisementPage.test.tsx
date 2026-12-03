@@ -29,7 +29,7 @@ function renderPage(url: string, routes: ApiRoutes = {}) {
 async function fillAbout() {
   await userEvent.type(screen.getByLabelText('Título'), 'Cadeira de rodas')
   await userEvent.type(screen.getByLabelText('Descrição'), 'Usada, em bom estado.')
-  await userEvent.selectOptions(screen.getByLabelText('Categoria'), 'Lazer')
+  await userEvent.selectOptions(screen.getByLabelText('Categoria'), 'Outros')
   await userEvent.type(screen.getByLabelText('Qual é o item'), 'cadeira de rodas')
   await userEvent.type(screen.getByLabelText('Quantidade disponível'), '2')
 }
@@ -73,7 +73,7 @@ describe('CreateAdvertisementPage', () => {
     await publish()
 
     expect(create).toHaveBeenCalledWith({
-      title: 'Cadeira de rodas', description: 'Usada, em bom estado.', category: 'Lazer', item: 'cadeira de rodas',
+      title: 'Cadeira de rodas', description: 'Usada, em bom estado.', category: 'Outros', item: 'cadeira de rodas',
       quantity: 2, receiveOption: 'Entrega', imageUrl: undefined,
     })
     expect(await screen.findByText('Página do anúncio')).toBeInTheDocument()

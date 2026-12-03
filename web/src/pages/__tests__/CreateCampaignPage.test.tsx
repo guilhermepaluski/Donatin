@@ -29,7 +29,7 @@ const futureDay = () => new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toLocale
 async function fillAbout() {
   await userEvent.type(screen.getByLabelText('Título'), 'Ração para o abrigo')
   await userEvent.type(screen.getByLabelText('Descrição'), 'Precisamos de ração.')
-  await userEvent.selectOptions(screen.getByLabelText('Categoria'), 'Animais')
+  await userEvent.selectOptions(screen.getByLabelText('Categoria'), 'Outros')
   await userEvent.type(screen.getByLabelText('O que será arrecadado'), 'kg de ração')
   await userEvent.type(screen.getByLabelText('Meta (quantidade)'), '50')
   fireEvent.change(screen.getByLabelText('Data de encerramento'), { target: { value: futureDay() } })
@@ -135,7 +135,7 @@ describe('CreateCampaignPage', () => {
 
     const day = futureDay()
     expect(create).toHaveBeenCalledWith({
-      title: 'Ração para o abrigo', description: 'Precisamos de ração.', category: 'Animais', product: 'kg de ração',
+      title: 'Ração para o abrigo', description: 'Precisamos de ração.', category: 'Outros', product: 'kg de ração',
       goalAmount: 50, receiveOption: 'Coleta', conclusionDate: new Date(`${day}T23:59:59`).toISOString(), imageUrl: undefined,
     })
     expect(await screen.findByText('Página da campanha criada')).toBeInTheDocument()
