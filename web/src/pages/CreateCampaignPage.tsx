@@ -22,7 +22,7 @@ const today = () => new Date().toLocaleDateString('sv-SE')
 const schema = z.object({
   title: required('Informe o título da campanha.').min(3, 'Use no mínimo 3 caracteres.').max(100, 'Use no máximo 100 caracteres.'),
   description: required('Descreva a campanha.').max(2000, 'Use no máximo 2000 caracteres.'),
-  category: z.enum(['Animais', 'Educacao', 'Roupas', 'Higiene', 'Lazer'], { error: 'Selecione uma categoria.' }),
+  category: z.enum(['Animais', 'Educacao', 'Roupas', 'Higiene', 'Lazer', 'Outros'], { error: 'Selecione uma categoria.' }),
   product: required('Informe o que será arrecadado.').min(3, 'Use no mínimo 3 caracteres.').max(50, 'Use no máximo 50 caracteres.'),
   goalAmount: z.number({ error: 'Informe a meta.' }).positive('A meta deve ser maior que zero.'),
   receiveOption: z.enum(['Coleta', 'Entrega', 'ColetaOuEntrega']),

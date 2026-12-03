@@ -92,7 +92,7 @@ export interface Page<T> {
 }
 
 // Espelha CampaignResponseDTO (GET /campaigns)
-export type CampaignCategory = 'Animais' | 'Educacao' | 'Roupas' | 'Higiene' | 'Lazer'
+export type CampaignCategory = 'Animais' | 'Educacao' | 'Roupas' | 'Higiene' | 'Lazer' | 'Outros'
 export type ReceiveOption = 'Coleta' | 'Entrega' | 'ColetaOuEntrega'
 
 export interface Campaign {

@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import App from '../App'
 import { api } from '../lib/api'
 import { routeApi } from '../test/apiMock'
@@ -40,6 +41,18 @@ describe('App (rotas)', () => {
     render(<App />)
 
     expect(await screen.findByRole('heading', { name: 'Esqueceu a senha?' })).toBeInTheDocument()
+  })
+
+  it('ao trocar de página, volta para o topo', async () => {
+    window.history.pushState({}, '', '/')
+    render(<App />)
+    await screen.findByText(/Pequenos gestos/)
+    vi.mocked(window.scrollTo).mockClear()
+
+    await userEvent.click(screen.getByRole('link', { name: 'Como funciona?' }))
+
+    await screen.findByRole('heading', { level: 1, name: 'Como funciona?' })
+    expect(window.scrollTo).toHaveBeenCalledWith(0, 0)
   })
 
   it('rota desconhecida volta para a home', async () => {

@@ -1,4 +1,5 @@
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
+import { useEffect } from 'react'
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { AuthProvider } from './auth/AuthContext'
 import AppLayout  from './components/AppLayout'
 import RegisterPage from './pages/RegisterPage'
@@ -23,9 +24,16 @@ import RequestItemPage from './pages/RequestItemPage'
 import MyAdvertisementsPage from './pages/MyAdvertisementsPage'
 import { GuestRoute, ProtectedRoute } from './components/ProtectedRoute'
 
+function ScrollToTop() {
+  const { pathname } = useLocation()
+  useEffect(() => { window.scrollTo(0, 0) }, [pathname])
+  return null
+}
+
 export default function App() {
   return (
     <BrowserRouter>
+      <ScrollToTop />
       <AuthProvider>
         <Routes>
           <Route element={<GuestRoute />}>

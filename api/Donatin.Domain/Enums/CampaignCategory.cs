@@ -6,5 +6,6 @@ public enum CampaignCategory
   Educacao,
   Roupas,
   Higiene,
-  Lazer
+  Lazer,
+  Outros
 }
