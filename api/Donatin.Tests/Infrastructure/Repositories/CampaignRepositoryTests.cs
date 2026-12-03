@@ -71,6 +71,22 @@ public class CampaignRepositoryTests
   }
 
   [Fact]
+  public async Task SearchActivePageAsync_NaoTrazCampanhaComAMetaAtingida()
+  {
+    var open = TestData.Campaign(goal: 10);
+    open.AddDonation(9);
+    var reached = TestData.Campaign(goal: 10);
+    reached.AddDonation(10);
+    await Seed(open, reached);
+
+    await using var context = NewContext();
+    var result = await new CampaignRepository(context).SearchActivePageAsync(null, null, 1, 30);
+
+    Assert.Equal(open.Id, Assert.Single(result.Items).Id);
+    Assert.Equal(1, result.TotalCount);
+  }
+
+  [Fact]
   public async Task SearchActivePageAsync_FiltraPorCategoriaEPalavraChave()
   {
     var coats = TestData.Campaign(); // categoria Roupas, título "Agasalhos para o inverno"
