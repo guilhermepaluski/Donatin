@@ -51,9 +51,9 @@ O agendamento estruturado de entrega/coleta é o diferencial frente aos concorre
 | Área | O que já funciona |
 |---|---|
 | Conta | Cadastro (pessoa ou instituição com CNPJ), login com JWT, **recuperação de senha por e-mail**, edição de perfil e foto, perfil público |
-| Campanhas | Criar, editar e encerrar; busca por categoria e palavra-chave; imagem de capa; "Ver no mapa" do local de entrega |
+| Campanhas | Criar, editar e encerrar; busca paginada por categoria e palavra-chave; imagem de capa; "Ver no mapa" do local de entrega |
 | Doações | Doar (entrega ou coleta, anônima ou identificada), editar e cancelar enquanto pendente, confirmação de recebimento pelo dono da campanha |
-| Anúncios de itens | Anunciar, editar e encerrar; buscar; pedir o item; confirmação em duas etapas (dono e quem pediu) |
+| Anúncios de itens | Anunciar, editar e encerrar; busca paginada; pedir o item; confirmação em duas etapas (dono e quem pediu) |
 | Agendamento | Data sugerida na doação ou no pedido; o receptor pode pedir outra data e o doador reagenda |
 | Instituições | Lista com busca por nome, cidade ou bairro e link para o Google Maps |
 | Notificações | Sininho com as mudanças de cada doação, pedido e agendamento |

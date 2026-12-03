@@ -62,7 +62,7 @@ flowchart LR
 
 ### UC03 — Buscar campanhas (RF07, RF08, RN14)
 - **Ator:** Visitante, Doador
-- **Fluxo principal:** abre Campanhas, filtra por categoria ou digita uma palavra-chave → vê só as campanhas ativas e dentro do prazo. Na Home aparecem as campanhas mais perto da meta.
+- **Fluxo principal:** abre Campanhas, filtra por categoria ou digita uma palavra-chave → vê só as campanhas ativas, dentro do prazo e sem a meta atingida, 30 por página. Na Home aparecem as campanhas mais perto da meta.
 
 ### UC04 — Ver perfil público (RF13, RF14, RF23)
 - **Ator:** Visitante, Doador
@@ -106,7 +106,7 @@ flowchart LR
 
 ### UC12 — Acompanhar doações e notificações (RF18, RF21, RF24, RF25, RF26)
 - **Ator:** Doador, Receptor
-- **Fluxo principal:** na página Doações vê as doações que fez e as recebidas nas suas campanhas, com status e agendamento. O sininho mostra quantas notificações não lidas existem; abrir uma marca como lida.
+- **Fluxo principal:** na página Doações vê as doações que fez e as recebidas nas suas campanhas, com status e agendamento. O sininho mostra quantas notificações não lidas existem; abrir uma marca como lida e leva para a página Doações ou, se for de um anúncio, para "Anúncios e pedidos".
 
 ### UC13 — Encontrar instituições (RF13)
 - **Ator:** Visitante, Doador
@@ -126,5 +126,5 @@ flowchart LR
 
 ### UC16 — Buscar e pedir um item (RF07, RF08, RF16, RF20, RN14)
 - **Ator:** Visitante (busca), Receptor (pede)
-- **Fluxo principal:** abre "Anúncios" → busca por palavra ou categoria (só aparecem anúncios ativos e com item disponível) → no detalhe clica em "Pedir este item" → informa a quantidade, a forma (se o anúncio aceita as duas), o endereço (só na entrega) e uma data → o pedido fica **Pendente** e o dono é notificado. Na entrega, o dono clica em "Marcar como entregue"; depois disso, quem pediu clica em "Item recebido": o pedido fica **Concluído** e a quantidade sai do disponível. Antes da marcação do dono, quem pediu vê só "Aguardando o dono do anúncio marcar o item como entregue".
+- **Fluxo principal:** abre "Anúncios" → busca por palavra ou categoria (só aparecem anúncios ativos e com item disponível, 30 por página) → no detalhe clica em "Pedir este item" → informa a quantidade, a forma (se o anúncio aceita as duas), o endereço (só na entrega) e uma data → o pedido fica **Pendente** e o dono é notificado. Na entrega, o dono clica em "Marcar como entregue"; depois disso, quem pediu clica em "Item recebido": o pedido fica **Concluído** e a quantidade sai do disponível. Antes da marcação do dono, quem pediu vê só "Aguardando o dono do anúncio marcar o item como entregue".
 - **Alternativos:** o próprio dono, anúncio encerrado ou esgotado → o botão fica desativado com o motivo. Quantidade maior que a disponível → erro no campo. O dono pediu outra data → quem pediu reagenda (UC09).

@@ -129,8 +129,9 @@ sequenceDiagram
 ```
 
 - **Regras** — no construtor de [`Campaign.cs`](../blob/main/api/Donatin.Domain/Entities/Campaign.cs): meta maior que zero, prazo no futuro, e endereço de entrega obrigatório **só** quando a campanha recebe por Entrega (se não, o endereço nem é guardado — LGPD).
-- **Busca** — `GET /campaigns?category=&keyword=` → `CampaignRepository.SearchActiveAsync` traz só campanhas **ativas e no prazo** (RN14). A Home usa `GET /campaigns/closest-to-goal?limit=3`.
+- **Busca** — `GET /campaigns?category=&keyword=&page=` → `CampaignRepository.SearchActivePageAsync` traz só campanhas **ativas, no prazo e sem a meta atingida** (RN14), uma página por vez. Se o dono aumentar a meta, a campanha volta para a lista. A Home usa `GET /campaigns/closest-to-goal?limit=3`.
 - **Encerrar** — `DELETE /campaigns/{id}` não apaga: chama `campaign.CloseCampaign()` (`IsActive = false`), o chamado **soft delete**, para manter o histórico das doações. Só o dono pode (403).
+- **Paginação** — `GET /campaigns` e `GET /advertisements` devolvem `{ items, page, pageSize, totalCount, totalPages }` ([`PagedResponseDTO`](../blob/main/api/Donatin.Api/DTOs/PagedResponseDTO.cs)): 30 itens por página, no máximo 50. Valores fora do limite são ajustados no controller (`Math.Clamp`), e a ordem é da mais recente para a mais antiga, com desempate pelo `Id`, para evitar itens repetidos entre as páginas. No front, a página fica na URL (`useSearchFilters`) e os números são clicáveis (`Pagination`).
 - **Editar e encerrar na tela** — na `CampaignDetailsPage`, o dono de uma campanha ativa vê os botões "Editar campanha" e "Encerrar campanha" (este pede confirmação, porque a campanha não pode ser reaberta). Editar abre a `EditCampaignPage` (`/campaigns/:id/edit`), que reaproveita o formulário da `CreateCampaignPage` já preenchido e salva com `PUT /campaigns/{id}`, regras em `Campaign.UpdateCampaign()`.
 - **Instituições (RF13)** — `GET /institutions?keyword=` (público) → `UserRepository.GetInstitutionsAsync` traz quem tem CNPJ, filtrando por nome, cidade ou bairro. O `InstitutionsController` conta as campanhas ativas de cada uma (reaproveita o `SearchActiveAsync`) e ordena: primeiro quem tem campanhas ativas, depois por nome. Cada item é o mesmo `PublicUserDTO` do perfil público (só instituições mostram telefone e endereço) + `ActiveCampaigns`. No front, a `InstitutionsPage` (`/institutions`) mostra os cards; "Ver no mapa" é só um link para `google.com/maps/search/?api=1&query=<endereço>` (`lib/maps.ts`), sem chave de API nem coordenadas no banco.
 - **Calculados** — `IsGoalReached` (arrecadado ≥ meta) e `HasExpired` (prazo passou) são propriedades calculadas, não colunas do banco.
@@ -264,7 +265,7 @@ stateDiagram-v2
 ```
 
 1. **Anunciar** — `CreateAdvertisementPage` → `POST /advertisements` ([`AdvertisementsController.cs`](../blob/main/api/Donatin.Api/Controllers/AdvertisementsController.cs)). O `ReceiveOption` tem o mesmo sentido da campanha, do ponto de vista de quem doa: **Entrega** = o dono leva o item; **Coleta** = quem pediu busca. Por isso o endereço de retirada só é exigido (e guardado, LGPD) quando há coleta.
-2. **Buscar** — `AdvertisementsPage` → `GET /advertisements?category=&keyword=`: `SearchAvailableAsync` só traz anúncios **ativos** e com **item disponível** (RN14). A busca e os filtros são o mesmo componente da lista de campanhas (`SearchFilters`).
+2. **Buscar** — `AdvertisementsPage` → `GET /advertisements?category=&keyword=&page=`: `SearchAvailablePageAsync` só traz anúncios **ativos** e com **item disponível** (RN14). A busca e os filtros são o mesmo componente da lista de campanhas (`SearchFilters`).
 3. **Pedir** — `RequestItemPage` → `POST /item-requests` ([`ItemRequestsController.cs`](../blob/main/api/Donatin.Api/Controllers/ItemRequestsController.cs)): cria o pedido e o agendamento juntos (`AddWithScheduleAsync`, como na doação) e notifica o dono (`DoacaoRecebida`).
 4. **Combinar a data** — igual às doações (Fluxo 4): o dono pode pedir outra data e quem pediu reagenda.
 5. **Confirmar (duas etapas)** — assim ninguém conclui sozinho um pedido que não recebeu:
@@ -300,7 +301,7 @@ No front, `MyAdvertisementsPage` ("Anúncios e pedidos") tem as abas **Meus pedi
 
 ## Notificações (RN15)
 
-Todo controller que muda o estado de uma doação chama um `Notify(destinatário, remetente, ...)`. Se o destinatário é a própria pessoa que fez a ação, nada é enviado. No front, o [`NotificationBell.tsx`](../blob/main/web/src/components/NotificationBell.tsx) busca `GET /notifications/unread-count` para o número no sininho, lista `GET /notifications/mine` e marca como lida com `POST /notifications/{id}/read` (ou `read-all`).
+Todo controller que muda o estado de uma doação chama um `Notify(destinatário, remetente, ...)`. Se o destinatário é a própria pessoa que fez a ação, nada é enviado. No front, o [`NotificationBell.tsx`](../blob/main/web/src/components/NotificationBell.tsx) busca `GET /notifications/unread-count` para o número no sininho, lista `GET /notifications/mine` e marca como lida com `POST /notifications/{id}/read` (ou `read-all`). Ao clicar, as notificações de doação abrem `/my-donations` e as de anúncio abrem `/my-advertisements`; os tipos que sempre vão para o dono (`DoacaoRecebida`, `Reagendado` e `DoacaoConcluida`) já abrem a aba "Pedidos recebidos".
 
 | Evento | Quem recebe | Tipo |
 |---|---|---|
@@ -327,7 +328,7 @@ Os pedidos de itens anunciados usam os mesmos tipos (`DoacaoRecebida` para um no
 | PUT | `/api/users/me` | ✔ | Edita meu perfil |
 | GET | `/api/users/{id}/public` | — | Perfil público |
 | GET | `/api/institutions` | — | Instituições com campanhas ativas (`?keyword=` nome, cidade ou bairro) |
-| GET | `/api/campaigns` | — | Campanhas ativas (`?category=&keyword=`) |
+| GET | `/api/campaigns` | — | Campanhas ativas, no prazo e sem a meta atingida (`?category=&keyword=&page=&pageSize=`), paginadas |
 | GET | `/api/campaigns/closest-to-goal` | — | Mais perto da meta (Home) |
 | GET | `/api/campaigns/{id}` | — | Detalhe |
 | GET | `/api/campaigns/user/{userId}` | — | Campanhas de um usuário |
@@ -345,7 +346,7 @@ Os pedidos de itens anunciados usam os mesmos tipos (`DoacaoRecebida` para um no
 | GET | `/api/schedules/donation/{id}` | ✔ | Agendamento de uma doação |
 | POST | `/api/schedules` | ✔ doador ou quem pediu | Propõe (nova) data (`donationId` ou `itemRequestId`) |
 | POST | `/api/schedules/{id}/refuse` | ✔ dono | Recusa a data (da doação ou do pedido) |
-| GET | `/api/advertisements` | — | Anúncios ativos e com item disponível (`?category=&keyword=`) |
+| GET | `/api/advertisements` | — | Anúncios ativos e com item disponível (`?category=&keyword=&page=&pageSize=`), paginados |
 | GET | `/api/advertisements/{id}` | — | Detalhe do anúncio |
 | GET | `/api/advertisements/user/{userId}` | — | Anúncios de um usuário |
 | POST | `/api/advertisements` | ✔ | Cria anúncio |
