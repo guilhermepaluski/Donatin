@@ -17,7 +17,7 @@ Requisitos do [RFC](../blob/main/docs/RFC-Donatin-Guilherme_Mafra_Paluski.md) e 
 | RF05 | Cadastrar doação | ✅ | doar para campanha: `POST /donations` · `DonatePage`; anunciar um item: `POST /advertisements` · `CreateAdvertisementPage` |
 | RF06 | Informar descrição, categoria, quantidade e imagens | ✅ | no anúncio e na campanha; imagem da capa enviada por upload (`POST /uploads/image`, componente `ImagePicker`) |
 | RF07 | Visualizar campanhas disponíveis | ✅ | `GET /campaigns` · `CampaignsPage`, `HomePage`; itens doados: `GET /advertisements` · `AdvertisementsPage` |
-| RF08 | Pesquisar por categoria ou palavra-chave | ✅ | `GET /campaigns?category=&keyword=` e `GET /advertisements?category=&keyword=` |
+| RF08 | Pesquisar por categoria ou palavra-chave | ✅ | `GET /campaigns?category=&keyword=&page=` e `GET /advertisements?category=&keyword=&page=`, com 30 itens por página; categorias: Animais, Educação, Roupas, Higiene, Lazer e Outros |
 | RF09 | Editar ou remover a própria doação | ✅ | doação pendente: editar com `PUT /donations/{id}` · `EditDonationPage`, cancelar com `POST /donations/{id}/cancel`; anúncio: editar com `PUT /advertisements/{id}` · `EditAdvertisementPage`, encerrar com `DELETE /advertisements/{id}` |
 | RF10 | Solicitar doação por meio de campanhas | ✅ | `POST /campaigns` · `CreateCampaignPage` |
 | RF11 | Instituições publicam necessidades | ✅ | campanhas (qualquer usuário pode publicar) |
@@ -55,7 +55,7 @@ Requisitos do [RFC](../blob/main/docs/RFC-Donatin-Guilherme_Mafra_Paluski.md) e 
 | RN11 | Campanha com descrição clara | ✅ | descrição obrigatória |
 | RN12 | Denunciar campanhas | ⏳ | exige moderação (papel de administrador) |
 | RN13 | Só o dono edita/remove a própria campanha | ✅ | `CampaignsController` e `AdvertisementsController` (403) |
-| RN14 | Pesquisa mostra só campanhas ativas | ✅ | `CampaignRepository.SearchActiveAsync`; anúncios ativos e com item disponível: `AdvertisementRepository.SearchAvailableAsync` |
+| RN14 | Pesquisa mostra só campanhas ativas | ✅ | campanhas ativas, no prazo e sem a meta atingida: `CampaignRepository.SearchActivePageAsync`; anúncios ativos e com item disponível: `AdvertisementRepository.SearchAvailablePageAsync` |
 | RN15 | Notificar mudanças em agendamentos e doações | ✅ | `Notify(...)` nos controllers |
 
 Regras adicionais que surgiram na implementação:
@@ -80,7 +80,7 @@ Regras adicionais que surgiram na implementação:
 | RNF09 | Recuperação de sessão em falha temporária de conexão | ✅ o JWT (válido por 8 h) fica no `localStorage`: ao recarregar a página ou voltar a conexão, o `AuthContext` restaura a sessão com `GET /users/me`, sem novo login |
 | RNF10 / RNF17 | Expansível, código organizado | ✅ camadas + testes |
 | RNF11 | Banco suporta crescimento sem mudanças estruturais imediatas | ✅ PostgreSQL relacional com chaves estrangeiras e índices nas consultas mais usadas (e-mail, notificações por usuário); toda mudança de estrutura é versionada por migrations |
-| RNF12 / RNF13 / RNF14 | Interface simples, padronizada e responsiva | ✅ Tailwind + componentes reutilizáveis |
+| RNF12 / RNF13 / RNF14 | Interface simples, padronizada e responsiva | ✅ Tailwind + componentes reutilizáveis; no celular e no tablet, menu ☰ e telas de login e cadastro adaptadas |
 | RNF15 | Poucas etapas para doar ou agendar | ✅ doar (ou pedir um item) é um único formulário, já com a data: o agendamento nasce junto, sem tela extra |
 | RNF16 | Android/iOS com Flutter | ➖ projeto reposicionado para Web Apps |
 | RNF18 | Serviços em nuvem | ✅ Azure |
