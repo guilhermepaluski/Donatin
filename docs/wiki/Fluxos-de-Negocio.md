@@ -292,6 +292,7 @@ No front, `MyAdvertisementsPage` ("Anúncios e pedidos") tem as abas **Meus pedi
 ## Impacto (RF27)
 
 - **A regra:** só contam as doações **concluídas** (confirmadas pelo receptor), como na métrica "impacto estimado" do RFC. Nada é guardado no banco: o [`ImpactController.cs`](../blob/main/api/Donatin.Api/Controllers/ImpactController.cs) calcula os números na hora, com LINQ, sem migration.
+- **O que entra na conta:** as doações feitas em **campanhas**. Os pedidos de anúncios não entram no impacto.
 - **`GET /impact/mine`** (logado) → pega as doações do usuário (`GetDonationByUserIdAsync`), fica só com as concluídas e devolve: itens doados (soma das quantidades), doações concluídas, campanhas diferentes ajudadas e itens por categoria. Os **itens recebidos** são a soma do `CurrentAmount` das campanhas do usuário (esse valor só sobe quando o dono confirma o recebimento).
 - **`GET /impact`** (público) → soma todas as doações concluídas (`GetDonationByStatusAsync`) e conta as instituições e as campanhas ativas. São as métricas da seção de sucesso do RFC.
 - **Por que sem DTO:** a resposta é só leitura e não espelha nenhuma entidade, então o controller devolve um objeto anônimo (`Ok(new { ... })`), como já faz com as mensagens de erro.
@@ -367,4 +368,4 @@ Os pedidos de itens anunciados usam os mesmos tipos (`DoacaoRecebida` para um no
 | POST | `/api/notifications/{id}/read` | ✔ | Marca uma como lida |
 | POST | `/api/notifications/read-all` | ✔ | Marca todas como lidas |
 
-**Códigos de resposta usados:** 200 OK · 201 Created · 204 No Content · 400 regra de negócio violada · 401 sem login · 403 logado mas sem permissão · 404 não encontrado · 409 conflito (e-mail/CNPJ repetido).
+**Códigos de resposta usados:** 200 OK · 201 Created · 204 No Content · 400 regra de negócio violada · 401 sem login · 403 logado mas sem permissão · 404 não encontrado · 409 conflito (e-mail/CNPJ repetido ou duas confirmações simultâneas do mesmo anúncio) · 503 falha no envio do e-mail de redefinição de senha.

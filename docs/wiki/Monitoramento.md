@@ -50,14 +50,16 @@ requests
 
 ## Prints
 
+> Os prints do Application Insights abaixo são de novembro de 2026. A medição mais recente está em [Medição de dezembro](#medição-de-dezembro).
+
 ### Application Insights — Falhas (últimas 24 horas)
 ![print-azure-falhas](images/portal-azure-falhas-print.png)
 
-8 falhas em 385 requisições, nenhuma causada pelo código da aplicação:
+Nessa medição, 8 falhas em 385 requisições, nenhuma causada pelo código da aplicação:
 - **404 em `/robots933456.txt`** (4): verificação automática que a própria Azure faz para saber se o App Service está de pé.
 - **404 em `GET /`** (1): acesso à raiz da API, que não tem rota (os endpoints começam em `/api`).
 - **499 em `closest-to-goal`** (3): o navegador fechou a conexão antes da resposta (usuário mudou de página ou a API estava "acordando").
-- **Exceções: nenhuma.**
+- **Exceções:** nenhuma nesse período.
 
 ### Application Insights — Desempenho (últimas 24 horas)
 ![print-azure-desempenho](images/portal-azure-desempenho-print.png)
@@ -65,6 +67,10 @@ requests
 Tempo médio de **179 ms** por requisição. Os mais lentos são:
 - **`POST Auth/Register` (2,65 s):** o BCrypt é lento de propósito, para dificultar ataques de força bruta à senha.
 - **`GET closest-to-goal` (1,99 s):** é a primeira chamada da Home, que muitas vezes pega a API em *cold start* (o App Service "dorme" sem uso e demora a acordar).
+
+### Medição de dezembro
+
+Nas 24 horas até 03/12/2026, o Application Insights mostrou **12 falhas em 137 requisições**, **6 exceções `TimeoutException`** e tempo médio de **2,62 s**, acima da meta do RNF02 (2 s). A causa dos *timeouts* ainda não foi confirmada.
 
 ### SonarCloud
 ![print-sonarqube](images/sonarqube-print.png)

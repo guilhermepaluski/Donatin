@@ -39,15 +39,15 @@ flowchart LR
     end
 
     V --- UC01 & UC02 & UC021 & UC03 & UC04 & UC13 & UC14 & UC16
-    D --- UC05 & UC07 & UC09 & UC11 & UC12 & UC14 & UC15
-    R --- UC05 & UC06 & UC08 & UC10 & UC11 & UC12 & UC14 & UC16
+    D --- UC05 & UC07 & UC08 & UC09 & UC11 & UC12 & UC14 & UC15
+    R --- UC05 & UC06 & UC08 & UC09 & UC10 & UC11 & UC12 & UC14 & UC16
 ```
 
 ## Descrição
 
 ### UC01 — Criar conta (RF01, RF12)
 - **Ator:** Visitante
-- **Fluxo principal:** preenche nome (ou razão social), e-mail, senha, telefone, endereço e, se for instituição, o CNPJ → a conta é criada e o usuário já entra logado.
+- **Fluxo principal:** preenche nome (ou razão social), e-mail, senha, telefone, cidade e estado e, se for instituição, também o CNPJ e o endereço (opcional) → a conta é criada e o usuário já entra logado.
 - **Alternativos:** e-mail ou CNPJ já cadastrados → mensagem "Este e-mail já está cadastrado." (409). Campos inválidos → mensagem no próprio campo.
 
 ### UC02 — Fazer login (RF02)
@@ -66,7 +66,7 @@ flowchart LR
 
 ### UC04 — Ver perfil público (RF13, RF14, RF23)
 - **Ator:** Visitante, Doador
-- **Fluxo principal:** clica no dono de uma campanha → vê nome, cidade, "sobre mim", campanhas e o botão de ligar (`tel:`). Se for instituição, vê também o endereço com o link "Ver no mapa".
+- **Fluxo principal:** clica no dono de uma campanha → vê nome, cidade, "sobre mim" e campanhas. Se for instituição, vê também o botão de ligar (`tel:`) e o endereço com o link "Ver no mapa".
 
 ### UC05 — Editar perfil (RF04)
 - **Ator:** Doador, Receptor
@@ -85,12 +85,12 @@ flowchart LR
 - **Alternativos:** própria campanha, campanha encerrada/expirada/com meta atingida, data no passado, anônimo + coleta → 400 com a mensagem do motivo.
 
 ### UC08 — Recusar a data do agendamento (RF19, RN08)
-- **Ator:** Receptor
+- **Ator:** Receptor (dono da campanha). Nos pedidos de itens, é o dono do anúncio (Doador).
 - **Fluxo principal:** antes da data prevista, recusa o agendamento informando (opcionalmente) o motivo → o agendamento fica **Recusado** e o doador é notificado para propor outra data.
 - **Alternativos:** data já passou, ou já recusado → 400.
 
 ### UC09 — Propor nova data (RF16, RN05)
-- **Ator:** Doador
+- **Ator:** Doador. Nos pedidos de itens, é quem pediu (Receptor).
 - **Fluxo principal:** escolhe uma nova data futura → o **mesmo** agendamento volta a **Confirmado** (nunca há dois agendamentos para a mesma doação) e o receptor é notificado.
 
 ### UC10 — Confirmar recebimento (RF20)

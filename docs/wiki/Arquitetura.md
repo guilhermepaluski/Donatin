@@ -12,11 +12,16 @@ flowchart TB
     receptor(["🏠 Receptor<br/>pessoa ou instituição (CNPJ)<br/>que cria campanhas"])
     donatin["<b>Donatin</b><br/>Plataforma web de campanhas,<br/>doações e agendamentos"]
 
+    gmail["<b>Gmail (SMTP)</b><br/>envio de e-mails"]
+    blobExt[("<b>Azure Blob Storage</b><br/>imagens")]
+
     doador -->|"procura campanhas, doa,<br/>agenda a entrega"| donatin
     receptor -->|"publica campanhas, recusa datas,<br/>confirma recebimentos"| donatin
+    donatin -->|"envia o link de redefinição de senha"| gmail
+    donatin -->|"guarda as imagens"| blobExt
 ```
 
-O sistema não depende de serviços externos de terceiros: autenticação, notificações e persistência são próprios (ver os desvios em relação ao RFC em [Decisões Técnicas](Decisoes-Tecnicas)).
+Autenticação e notificações são próprias. Os serviços externos são o **Gmail (SMTP)**, para a recuperação de senha, e o **Azure Blob Storage**, para as imagens (ver os desvios em relação ao RFC em [Decisões Técnicas](Decisoes-Tecnicas)).
 
 > Uma mesma conta pode ser doadora e receptora: qualquer usuário autenticado pode criar campanhas (ver [Decisões Técnicas](Decisoes-Tecnicas)).
 
@@ -31,14 +36,17 @@ flowchart TB
         api["<b>API</b><br/>ASP.NET Core .NET 10<br/>App Service <i>donatin-api</i>"]
         db[("<b>Banco de dados</b><br/>PostgreSQL Flexible Server<br/><i>donatin-db</i>")]
         ai["<b>Application Insights</b><br/>logs, requisições, erros"]
-        blob[("<b>Blob Storage</b><br/>contêiner <i>images</i><br/>(capas das campanhas)")]
+        blob[("<b>Blob Storage</b><br/>contêiner <i>images</i><br/>(campanhas, anúncios e perfis)")]
     end
+
+    gmail["<b>Gmail (SMTP)</b><br/>serviço externo"]
 
     user -->|"HTTPS"| web
     web -->|"HTTPS + JSON<br/>Authorization: Bearer JWT"| api
     api -->|"EF Core / Npgsql"| db
     api -.->|"telemetria"| ai
     api -->|"upload (Azure.Storage.Blobs)"| blob
+    api -->|"e-mail de redefinição de senha (SMTP)"| gmail
     user -.->|"carrega a imagem pela URL pública"| blob
 ```
 
@@ -46,7 +54,7 @@ flowchart TB
 |---|---|
 | Front-end Web | Telas, validação de formulários (Zod), guarda o JWT no `localStorage` e chama a API pela função `api()` |
 | API | Autenticação, regras de negócio, autorização (quem pode o quê), notificações |
-| PostgreSQL | Usuários, campanhas, doações, agendamentos e notificações |
+| PostgreSQL | Usuários, campanhas, doações, anúncios, pedidos, agendamentos e notificações |
 | Application Insights | Monitoramento da API em produção (ver [Monitoramento](Monitoramento)) |
 | Blob Storage | Guarda as imagens enviadas; o banco guarda só a URL (RNF19) |
 
@@ -57,16 +65,16 @@ A solução `api/Donatin.sln` tem 4 projetos:
 ```mermaid
 flowchart LR
     subgraph Api["Donatin.Api"]
-        C["Controllers<br/>Auth · Users · Campaigns · Donations<br/>Advertisements · ItemRequests<br/>Schedules · Notifications · Uploads"]
+        C["Controllers<br/>Auth · Users · Campaigns · Donations<br/>Advertisements · ItemRequests<br/>Schedules · Notifications · Uploads<br/>Institutions · Impact"]
         DTO["DTOs<br/>(entrada/saída JSON)"]
     end
     subgraph Domain["Donatin.Domain"]
         E["Entidades<br/>User · Campaign · Donation<br/>Advertisement · ItemRequest<br/>Schedule · Notification"]
-        I["Interfaces<br/>IxxxRepository · ITokenService<br/>IPasswordHasher · IImageStorage"]
+        I["Interfaces<br/>IxxxRepository · ITokenService<br/>IPasswordHasher · IImageStorage<br/>IEmailSender"]
     end
     subgraph Infra["Donatin.Infrastructure"]
         R["Repositórios (EF Core)"]
-        S["TokenService (JWT)<br/>PasswordHasher (BCrypt)<br/>BlobImageStorage (Azure Blob)"]
+        S["TokenService (JWT)<br/>PasswordHasher (BCrypt)<br/>BlobImageStorage (Azure Blob)<br/>SmtpEmailSender (Gmail)"]
         Ctx["AppDbContext + Migrations"]
     end
     T["Donatin.Tests<br/>xUnit + Moq"]
@@ -86,7 +94,7 @@ flowchart LR
 | Projeto | O que tem | Depende de |
 |---|---|---|
 | `Donatin.Domain` | Entidades com as regras (ex.: `Donation.ConfirmDonation()`), enums e **interfaces** dos repositórios/serviços | nada (núcleo) |
-| `Donatin.Infrastructure` | `AppDbContext`, migrations, repositórios, `TokenService`, `PasswordHasher` | Domain |
+| `Donatin.Infrastructure` | `AppDbContext`, migrations, repositórios, `TokenService`, `PasswordHasher`, `BlobImageStorage`, `SmtpEmailSender` | Domain |
 | `Donatin.Api` | Controllers, DTOs, validações, `Program.cs` (injeção de dependência, JWT, CORS) | Domain + Infrastructure |
 | `Donatin.Tests` | Testes unitários e de repositório | todos |
 
@@ -144,6 +152,8 @@ erDiagram
         string Cep_Street_Number_City_Uf "endereço"
         string AboutMe
         string ProfilePhotoUrl
+        string PasswordResetTokenHash "BCrypt do código do link"
+        datetime PasswordResetExpiresAt "30 min"
     }
     CAMPAIGNS {
         uuid Id PK
@@ -189,6 +199,7 @@ erDiagram
         decimal Quantity
         string DonationMethod "Coleta | Entrega"
         string Status "Pendente | Concluida | Cancelada"
+        datetime DeliveredAt "entrega marcada pelo dono"
         string Requester_endereco "só se for Entrega"
     }
     SCHEDULES {

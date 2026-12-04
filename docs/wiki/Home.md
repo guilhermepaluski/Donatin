@@ -13,7 +13,7 @@ Projeto de Portfólio (TCC) de Engenharia de Software da **Católica SC**, linha
 | O quê | Onde |
 |---|---|
 | Aplicação (front) | https://donatin-d0hsc7hkbvg8eyh7.brazilsouth-01.azurewebsites.net/ |
-| API | https://donatin-api-ehdvhbd5gzh8eza5.brazilsouth-01.azurewebsites.net/api |
+| API | https://donatin-api-ehdvhbd5gzh8eza5.brazilsouth-01.azurewebsites.net/api/campaigns |
 | Análise estática | [SonarCloud — guilhermepaluski_Donatin](https://sonarcloud.io/project/overview?id=guilhermepaluski_Donatin) |
 | RFC (especificação original) | [`docs/RFC-Donatin-Guilherme_Mafra_Paluski.md`](../blob/main/docs/RFC-Donatin-Guilherme_Mafra_Paluski.md) |
 

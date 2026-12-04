@@ -30,7 +30,7 @@ Front-end:
 cd web
 npm run coverage
 ```
-A tabela aparece no terminal (coluna `% Lines`), e o relatório HTML fica em `web/coverage/index.html`.
+A tabela aparece no terminal (coluna `% Lines`), e o relatório HTML fica em `web/coverage/lcov-report/index.html`.
 
 ## Como os testes estão organizados
 
@@ -38,9 +38,10 @@ A tabela aparece no terminal (coluna `% Lines`), e o relatório HTML fica em `we
 
 | Pasta | O que testa | Como |
 |---|---|---|
-| `Domain/` | Regras das entidades (`Campaign`, `Donation`, `Schedule`, `User`, `Notification`) | Cria a entidade e chama o método; não precisa de banco |
+| `Domain/` | Regras das entidades (`Campaign`, `Donation`, `Advertisement`, `ItemRequest`, `Schedule`, `User`, `Notification`) | Cria a entidade e chama o método; não precisa de banco |
 | `Controllers/` | Cada endpoint: sucesso, 400, 401, 403, 404, notificações | Repositórios falsos com **Moq** (`Setup` diz o que devolver, `Verify` confere o que foi chamado) e usuário logado simulado com `TestData.LoginAs` |
 | `Infrastructure/` | Configuração do banco (índices únicos, enums como texto, delete behaviors), consultas de repositório e a configuração do `BlobImageStorage` | Modelo do EF montado sem conexão; repositórios com **EF Core InMemory**; o envio real ao Blob não é testado (precisa da Azure) |
+| `DTOs/` | Conversão da campanha para o DTO de resposta | Cria a entidade e confere o DTO |
 | `Validation/` | Validação de URL opcional dos DTOs | |
 | `Helpers/TestData.cs` | Fábricas de dados de teste (`Campaign()`, `Donation()`, `User()`…) e `SetPrivate` para simular estados (ex.: data no passado) | |
 

@@ -71,7 +71,7 @@ Regras adicionais que surgiram na implementação:
 | RNF | Descrição | Situação |
 |---|---|---|
 | RNF01 | Suportar pelo menos 30 usuários simultâneos | 🟡 não medido com teste de carga; a API e o banco ficam em serviços gerenciados da Azure (App Service B1 e PostgreSQL Flexible) |
-| RNF02 | Tempo médio de resposta abaixo de 2 s | ✅ tempo médio de **179 ms** por requisição, medido no Application Insights. Só o cadastro (BCrypt lento de propósito) e a primeira chamada após o *cold start* passam de 1 s (ver [Monitoramento](Monitoramento)) |
+| RNF02 | Tempo médio de resposta abaixo de 2 s | 🟡 atendido na medição de novembro (média de **179 ms**), mas não na de 03/12/2026: média de **2,62 s** em 137 requisições, com 6 `TimeoutException` (ver [Monitoramento](Monitoramento)) |
 | RNF03 | Telas principais em até 3 s na internet móvel | 🟡 não medido em rede móvel; o build de produção do Vite gera arquivos minificados e as listas carregam com esqueleto (*skeleton*) |
 | RNF04 / RNF05 | Autenticação por e-mail e senha; senha criptografada | ✅ JWT + BCrypt |
 | RNF06 | Funcionalidades privadas só autenticado | ✅ `[Authorize]` na API + `ProtectedRoute` no front |
@@ -92,5 +92,6 @@ Regras adicionais que surgiram na implementação:
 |---|---|
 | RF22 — Lembretes automáticos | Precisa de uma rotina em segundo plano na API (o tipo de notificação `Lembrete` já existe) |
 | RN12 — Denúncias | Precisa de um papel de administrador para moderar |
+| Reserva de quantidade nos anúncios | Hoje a quantidade só sai do disponível quando quem pediu confirma o recebimento: pedidos pendentes não reservam o item |
 | Mapa embutido das instituições | Hoje o "Ver no mapa" abre o Google Maps. Um mapa com pinos (Leaflet + OpenStreetMap) precisaria guardar latitude/longitude e converter o endereço em coordenadas no cadastro |
 | Exclusão de conta (LGPD) | Anonimizar os dados pessoais mantendo o histórico |
