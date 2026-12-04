@@ -23,8 +23,8 @@ Cada decisão com o contexto, o que foi escolhido e o custo (trade-off).
 
 ## 4. Autenticação própria com JWT (em vez de Firebase Auth / Auth0)
 - **Decisão:** cadastro e login na própria API, senha com **BCrypt** e sessão com **JWT** (expira em 8h), guardado no `localStorage`.
-- **Por quê:** sem dependência externa, e o controle das regras (e-mail único, CNPJ) fica no back.
-- **Trade-off:** recuperação de senha (RF03) precisaria de um serviço de e-mail, que ficou para o futuro. `localStorage` é simples, mas exige cuidado com XSS (o React já escapa o conteúdo renderizado).
+- **Por quê:** sem depender de um provedor de identidade externo, e o controle das regras (e-mail único, CNPJ) fica no back.
+- **Trade-off:** a recuperação de senha (RF03) depende de um serviço de e-mail: foi usado o SMTP do Gmail, atrás da interface `IEmailSender` (ver [Fluxos de Negócio](Fluxos-de-Negocio)). `localStorage` é simples, mas exige cuidado com XSS (o React já escapa o conteúdo renderizado).
 
 ## 5. Notificações dentro do site (em vez de push com FCM)
 - **Decisão:** tabela `Notifications` e o sininho no menu, que consulta a API.
